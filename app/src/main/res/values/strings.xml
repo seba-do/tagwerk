@@ -312,4 +312,35 @@
     <string name="settings_dev">Development only</string>
     <string name="settings_base_url">API base URL (empty = Anthropic)</string>
     <string name="settings_apply_url">Apply URL</string>
+    <!-- Left over and day wrap-up -->
+    <string name="leftover_header">Left over</string>
+    <string name="leftover_hint">Still open from earlier days. Give each one a place.</string>
+    <string name="leftover_stuck_hint">Some of these keep slipping. Maybe they belong on a list?</string>
+    <string name="leftover_from">from %1$s</string>
+    <string name="leftover_from_pattern">EEE, MMM d</string>
+    <string name="leftover_stuck">moved %1$d×</string>
+    <string name="carry_tomorrow">Tomorrow</string>
+    <string name="carry_all_today">All to today</string>
+    <string name="carry_all_tomorrow">All to tomorrow</string>
+    <string name="carry_other_day">Pick another day</string>
+    <string name="carry_to_list">Put on a list</string>
+    <string name="carry_done">Mark as done</string>
+    <string name="carry_drop">Let it go</string>
+    <string name="notice_carried_all">%1$d tasks planned for %2$s</string>
+    <string name="wrapup_title">Wrap up the day</string>
+    <string name="wrapup_button">Wrap up</string>
+    <string name="wrapup_summary">%1$d done · %2$s</string>
+    <string name="wrapup_summary_none">Nothing checked off today. That happens too.</string>
+    <string name="wrapup_open_header">Still open</string>
+    <string name="wrapup_all_sorted">Everything has its place. Good night.</string>
+    <string name="wrapup_finish">Finish</string>
+    <string name="wrapup_notification_title">Wrap up the day</string>
+    <string name="wrapup_notification_text">%1$d done, %2$d still open. Where should they go?</string>
+    <string name="channel_wrapup">Day wrap-up</string>
+    <string name="channel_wrapup_description">A short evening nudge to sort what is still open</string>
+    <string name="settings_wrapup">Day wrap-up</string>
+    <string name="settings_wrapup_reminder">Evening reminder</string>
+    <string name="settings_wrapup_time">Time</string>
+    <string name="settings_wrapup_auto">Move leftovers to today automatically</string>
+    <string name="settings_wrapup_hint">Recurring tasks are never moved. A fixed time is dropped, the part of the day stays.</string>
 </resources>

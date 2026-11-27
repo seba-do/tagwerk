@@ -17,6 +17,7 @@ import me.ttdrp.tagwerk.BuildConfig
 import me.ttdrp.tagwerk.R
 import me.ttdrp.tagwerk.alarm.FocusAlarmScheduler
 import me.ttdrp.tagwerk.alarm.TaskReminderScheduler
+import me.ttdrp.tagwerk.alarm.WrapUpScheduler
 import me.ttdrp.tagwerk.ai.Assistant
 import me.ttdrp.tagwerk.ai.AssistantException
 import me.ttdrp.tagwerk.ai.Conversation
@@ -30,6 +31,7 @@ import me.ttdrp.tagwerk.calendar.DeviceCalendar
 import me.ttdrp.tagwerk.data.Store
 import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.CalendarEvent
+import me.ttdrp.tagwerk.model.CarryOver
 import me.ttdrp.tagwerk.model.DeviceCalendarInfo
 import me.ttdrp.tagwerk.model.Grouping
 import me.ttdrp.tagwerk.model.applyGroup
@@ -44,6 +46,7 @@ import me.ttdrp.tagwerk.model.Reorder
 import me.ttdrp.tagwerk.model.Subtask
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.TodoList
+import me.ttdrp.tagwerk.model.WrapUpSettings
 import me.ttdrp.tagwerk.model.newId
 import me.ttdrp.tagwerk.model.str
 import java.time.LocalDate
@@ -71,6 +74,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = Store.shared(app)
     private val focusAlarms = FocusAlarmScheduler(app)
     private val taskReminders = TaskReminderScheduler(app)
+    private val wrapUp = WrapUpScheduler(app)
     private val secrets = SecretStore(app)
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -123,8 +127,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _reminderSettings = MutableStateFlow(taskReminders.settings())
     val reminderSettings: StateFlow<ReminderSettings> = _reminderSettings
 
+    private val _wrapUpSettings = MutableStateFlow(wrapUp.settings())
+    val wrapUpSettings: StateFlow<WrapUpSettings> = _wrapUpSettings
+
+    private val _openWrapUp = MutableStateFlow(false)
+    val openWrapUp: StateFlow<Boolean> = _openWrapUp
+
     init {
         refreshCalendars()
+        wrapUp.scheduleNext(System.currentTimeMillis())
         viewModelScope.launch {
             state.collect { taskReminders.sync(it, System.currentTimeMillis()) }
         }
@@ -153,6 +164,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         taskReminders.saveSettings(value)
         _reminderSettings.value = value
         taskReminders.sync(state.value, System.currentTimeMillis())
+    }
+
+    fun requestOpenWrapUp() { _openWrapUp.value = true }
+    fun wrapUpOpened() {
+        _openWrapUp.value = false
+        wrapUp.dismiss()
+    }
+
+    fun setWrapUpSettings(value: WrapUpSettings) {
+        wrapUp.saveSettings(value)
+        _wrapUpSettings.value = value
+        wrapUp.scheduleNext(System.currentTimeMillis())
+        if (value.autoCarry) carryAutomatically()
+    }
+
+    /** Jedes Öffnen der App: Ein neuer Tag kann begonnen haben. */
+    fun onAppResumed() {
+        if (_wrapUpSettings.value.autoCarry) carryAutomatically()
+    }
+
+    private fun carryAutomatically() {
+        val today = LocalDate.now()
+        if (CarryOver.leftovers(state.value.tasks, today).isEmpty()) return
+        store.update { s -> s.copy(tasks = CarryOver.carryToToday(s.tasks, today)) }
     }
 
     fun clearNotice() { _notice.value = null }
@@ -232,6 +267,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (task.kind == Kind.PLAN && task.epochDay == day.toEpochDay()) return
         saveTask(task.copy(kind = Kind.PLAN, epochDay = day.toEpochDay()))
         notify(str(R.string.notice_rescheduled, task.title, day.format(DateTimeFormatter.ofPattern(str(R.string.notice_rescheduled_pattern), Locale.getDefault()))))
+    }
+
+    // ---- Liegengebliebenes und Tagesabschluss ----
+
+    /** Ohne Meldung: Im Stapel und im Abschluss sieht man direkt, wohin die Aufgabe gewandert ist. */
+    fun carryTo(task: Task, day: LocalDate) = saveTask(CarryOver.moveTo(task, day))
+
+    fun carryAllTo(tasks: List<Task>, day: LocalDate) {
+        val ids = tasks.map { it.id }.toSet()
+        store.update { s -> s.copy(tasks = CarryOver.moveAll(s.tasks, ids, day)) }
+        notify(str(R.string.notice_carried_all, tasks.size, day.format(DateTimeFormatter.ofPattern(str(R.string.notice_rescheduled_pattern), Locale.getDefault()))))
+    }
+
+    /** Auf die eigene Liste, sonst die erste. */
+    fun carryToList(task: Task) {
+        val list = state.value.lists.firstOrNull { it.id == task.listId } ?: state.value.lists.firstOrNull()
+        saveTask(CarryOver.toList(task, list?.id))
+        list?.let { notify(str(R.string.notice_moved_to_list, task.title, it.name)) }
     }
 
     fun scheduleToday(task: Task) {

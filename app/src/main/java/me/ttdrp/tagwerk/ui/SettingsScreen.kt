@@ -4,6 +4,8 @@ import me.ttdrp.tagwerk.R
 import me.ttdrp.tagwerk.model.str
 import android.Manifest
 import android.app.NotificationManager
+import android.app.TimePickerDialog
+import android.text.format.DateFormat
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -63,6 +65,7 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier, onClose: () -> Unit) {
     var urlInput by remember(baseUrl) { mutableStateOf(baseUrl) }
     val uriHandler = LocalUriHandler.current
     val reminders by vm.reminderSettings.collectAsStateWithLifecycle()
+    val wrapUp by vm.wrapUpSettings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val calendar by vm.calendarUi.collectAsStateWithLifecycle()
     var calendarDenied by remember { mutableStateOf(false) }
@@ -205,6 +208,36 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier, onClose: () -> Unit) {
             }
             Text(
                 str(R.string.settings_notifications_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp, top = 8.dp),
+            )
+
+            Label(str(R.string.settings_wrapup))
+            GroupCard {
+                SwitchRow(str(R.string.settings_wrapup_reminder), wrapUp.reminder) { vm.setWrapUpSettings(wrapUp.copy(reminder = it)) }
+                if (wrapUp.reminder) {
+                    GroupDivider()
+                    SettingRow(
+                        str(R.string.settings_wrapup_time),
+                        {
+                            TimePickerDialog(
+                                context,
+                                { _, hour, minute -> vm.setWrapUpSettings(wrapUp.copy(minuteOfDay = hour * 60 + minute)) },
+                                wrapUp.minuteOfDay / 60,
+                                wrapUp.minuteOfDay % 60,
+                                DateFormat.is24HourFormat(context),
+                            ).show()
+                        },
+                    ) {
+                        Text(formatClock(wrapUp.minuteOfDay), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                GroupDivider()
+                SwitchRow(str(R.string.settings_wrapup_auto), wrapUp.autoCarry) { vm.setWrapUpSettings(wrapUp.copy(autoCarry = it)) }
+            }
+            Text(
+                str(R.string.settings_wrapup_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 12.dp, top = 8.dp),

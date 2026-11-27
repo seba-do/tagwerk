@@ -80,6 +80,7 @@ import kotlinx.coroutines.launch
 import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.CalendarEvent
 import me.ttdrp.tagwerk.model.CalendarEvents
+import me.ttdrp.tagwerk.model.CarryOver
 import me.ttdrp.tagwerk.model.DayEntry
 import me.ttdrp.tagwerk.model.EventEntry
 import me.ttdrp.tagwerk.model.TaskEntry
@@ -116,12 +117,16 @@ fun PlanScreen(
     var refreshing by remember { mutableStateOf(false) }
     var dayValue by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
     var showDone by rememberSaveable { mutableStateOf(false) }
+    var leftoversOpen by rememberSaveable { mutableStateOf(true) }
+    var carryFor by remember { mutableStateOf<Task?>(null) }
     val collapsed = rememberCollapsedSections()
     val day = LocalDate.ofEpochDay(dayValue)
     val today = LocalDate.now()
     val dayTasks = Recurrence.forDay(state.tasks, day).filter { it.kind == Kind.PLAN }
     val open = dayTasks.filterNot { it.isDone }
     val done = dayTasks.filter { it.isDone }
+    // Liegengebliebenes zeigt nur der heutige Tag: Dort wird darüber entschieden.
+    val leftovers = if (day == today) CarryOver.leftovers(state.tasks, today) else emptyList()
     val feedback = LocalFeedback.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -174,6 +179,10 @@ fun PlanScreen(
                 exit = fadeOut(tween(100)) + scaleOut(tween(100), targetScale = 0.85f),
             ) {
                 PillLabel(str(R.string.today), onClick = { dayValue = today.toEpochDay() })
+            }
+            // Ab dem späten Nachmittag lässt sich der Tag auch ohne Meldung abschließen.
+            if (day == today && java.time.LocalTime.now().hour >= WRAP_UP_FROM_HOUR) {
+                PillLabel(str(R.string.wrapup_button), onClick = { vm.requestOpenWrapUp() })
             }
             RoundIconButton(Icons.Outlined.Settings, str(R.string.settings), onOpenSettings)
             RoundIconButton(
@@ -264,6 +273,18 @@ fun PlanScreen(
                 state = listState,
                 contentPadding = PaddingValues(top = 8.dp, bottom = navClearance()),
             ) {
+                if (leftovers.isNotEmpty()) {
+                    item(key = "leftovers") {
+                        LeftoverStack(
+                            leftovers = leftovers,
+                            expanded = leftoversOpen,
+                            onToggle = { leftoversOpen = !leftoversOpen },
+                            vm = vm,
+                            onMore = { carryFor = it },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
                 sections.forEach { section ->
                     val isCollapsed = section.part.name in collapsed
                     val newInPart = { onNew(Task(title = "", kind = Kind.PLAN, epochDay = dayValue, daypart = section.part)) }
@@ -349,6 +370,8 @@ fun PlanScreen(
         }
     }
 
+    carryFor?.let { task -> CarryActions(task, vm, onDismiss = { carryFor = null }) }
+
     menuFor?.let { task ->
         TaskMenu(
             task = task,
@@ -363,6 +386,7 @@ fun PlanScreen(
 }
 
 private const val MIN_REFRESH_MS = 500L
+private const val WRAP_UP_FROM_HOUR = 17
 
 private fun emptyKey(part: Daypart) = "empty-${part.name}"
 private fun eventKey(event: CalendarEvent) = "ev-${event.eventId}-${event.beginMs}"

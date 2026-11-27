@@ -214,7 +214,7 @@ class LogicTest {
         assertTrue(text.contains("Heute (30 min, planned for today)"))
         assertTrue(text.contains("Spaeter (30 min, planned for 2026-11-08)"))
         assertTrue(text.contains("Liste (30 min, on the list)"))
-        assertFalse(text.contains("Gestern"))
+        assertTrue(text.contains("Gestern (30 min, left over from 2026-11-05, still open)"))
     }
 
     @Test
