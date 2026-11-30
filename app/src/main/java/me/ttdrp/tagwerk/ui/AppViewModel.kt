@@ -32,6 +32,8 @@ import me.ttdrp.tagwerk.data.Store
 import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.CalendarEvent
 import me.ttdrp.tagwerk.model.CarryOver
+import me.ttdrp.tagwerk.model.DayLog
+import me.ttdrp.tagwerk.model.DayLogs
 import me.ttdrp.tagwerk.model.DeviceCalendarInfo
 import me.ttdrp.tagwerk.model.Grouping
 import me.ttdrp.tagwerk.model.applyGroup
@@ -286,6 +288,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         saveTask(CarryOver.toList(task, list?.id))
         list?.let { notify(str(R.string.notice_moved_to_list, task.title, it.name)) }
     }
+
+    fun saveDayLog(log: DayLog) = store.update { s -> s.copy(dayLogs = DayLogs.record(s.dayLogs, log)) }
 
     fun scheduleToday(task: Task) {
         saveTask(task.copy(kind = Kind.PLAN, epochDay = LocalDate.now().toEpochDay()))

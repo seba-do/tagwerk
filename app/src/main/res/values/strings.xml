@@ -333,7 +333,6 @@
     <string name="wrapup_summary_none">Nothing checked off today. That happens too.</string>
     <string name="wrapup_open_header">Still open</string>
     <string name="wrapup_all_sorted">Everything has its place. Good night.</string>
-    <string name="wrapup_finish">Finish</string>
     <string name="wrapup_notification_title">Wrap up the day</string>
     <string name="wrapup_notification_text">%1$d done, %2$d still open. Where should they go?</string>
     <string name="channel_wrapup">Day wrap-up</string>
@@ -343,4 +342,21 @@
     <string name="settings_wrapup_time">Time</string>
     <string name="settings_wrapup_auto">Move leftovers to today automatically</string>
     <string name="settings_wrapup_hint">Recurring tasks are never moved. A fixed time is dropped, the part of the day stays.</string>
+    <!-- Day check-in -->
+    <string name="wrapup_next">Next</string>
+    <string name="checkin_title">How was today?</string>
+    <string name="checkin_hint">Optional. It helps you spot patterns later.</string>
+    <string name="checkin_mood">Mood</string>
+    <string name="checkin_energy">Energy</string>
+    <string name="checkin_mood_1">Rough</string>
+    <string name="checkin_mood_2">Meh</string>
+    <string name="checkin_mood_3">Okay</string>
+    <string name="checkin_mood_4">Good</string>
+    <string name="checkin_mood_5">Great</string>
+    <string name="checkin_energy_1">Low</string>
+    <string name="checkin_energy_2">Okay</string>
+    <string name="checkin_energy_3">High</string>
+    <string name="checkin_note">One line about today</string>
+    <string name="checkin_skip">Skip</string>
+    <string name="checkin_save">Save</string>
 </resources>

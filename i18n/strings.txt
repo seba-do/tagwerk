@@ -347,7 +347,6 @@ wrapup_summary | %1$d done · %2$s | %1$d erledigt · %2$s
 wrapup_summary_none | Nothing checked off today. That happens too. | Heute nichts abgehakt. Kommt auch vor.
 wrapup_open_header | Still open | Noch offen
 wrapup_all_sorted | Everything has its place. Good night. | Alles hat seinen Platz. Gute Nacht.
-wrapup_finish | Finish | Fertig
 wrapup_notification_title | Wrap up the day | Tag abschließen
 wrapup_notification_text | %1$d done, %2$d still open. Where should they go? | %1$d erledigt, %2$d noch offen. Wohin damit?
 channel_wrapup | Day wrap-up | Tagesabschluss
@@ -357,3 +356,21 @@ settings_wrapup_reminder | Evening reminder | Abendliche Erinnerung
 settings_wrapup_time | Time | Uhrzeit
 settings_wrapup_auto | Move leftovers to today automatically | Liegengebliebenes automatisch auf heute
 settings_wrapup_hint | Recurring tasks are never moved. A fixed time is dropped, the part of the day stays. | Wiederkehrende Aufgaben wandern nie mit. Eine feste Uhrzeit entfällt, die Tageszeit bleibt.
+
+# Day check-in
+wrapup_next | Next | Weiter
+checkin_title | How was today? | Wie war der Tag?
+checkin_hint | Optional. It helps you spot patterns later. | Freiwillig. Hilft dir später, Muster zu sehen.
+checkin_mood | Mood | Stimmung
+checkin_energy | Energy | Energie
+checkin_mood_1 | Rough | Schwer
+checkin_mood_2 | Meh | Mau
+checkin_mood_3 | Okay | Okay
+checkin_mood_4 | Good | Gut
+checkin_mood_5 | Great | Super
+checkin_energy_1 | Low | Wenig
+checkin_energy_2 | Okay | Mittel
+checkin_energy_3 | High | Viel
+checkin_note | One line about today | Eine Zeile zum Tag
+checkin_skip | Skip | Überspringen
+checkin_save | Save | Speichern

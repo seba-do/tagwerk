@@ -333,7 +333,6 @@
     <string name="wrapup_summary_none">Heute nichts abgehakt. Kommt auch vor.</string>
     <string name="wrapup_open_header">Noch offen</string>
     <string name="wrapup_all_sorted">Alles hat seinen Platz. Gute Nacht.</string>
-    <string name="wrapup_finish">Fertig</string>
     <string name="wrapup_notification_title">Tag abschließen</string>
     <string name="wrapup_notification_text">%1$d erledigt, %2$d noch offen. Wohin damit?</string>
     <string name="channel_wrapup">Tagesabschluss</string>
@@ -343,4 +342,21 @@
     <string name="settings_wrapup_time">Uhrzeit</string>
     <string name="settings_wrapup_auto">Liegengebliebenes automatisch auf heute</string>
     <string name="settings_wrapup_hint">Wiederkehrende Aufgaben wandern nie mit. Eine feste Uhrzeit entfällt, die Tageszeit bleibt.</string>
+    <!-- Day check-in -->
+    <string name="wrapup_next">Weiter</string>
+    <string name="checkin_title">Wie war der Tag?</string>
+    <string name="checkin_hint">Freiwillig. Hilft dir später, Muster zu sehen.</string>
+    <string name="checkin_mood">Stimmung</string>
+    <string name="checkin_energy">Energie</string>
+    <string name="checkin_mood_1">Schwer</string>
+    <string name="checkin_mood_2">Mau</string>
+    <string name="checkin_mood_3">Okay</string>
+    <string name="checkin_mood_4">Gut</string>
+    <string name="checkin_mood_5">Super</string>
+    <string name="checkin_energy_1">Wenig</string>
+    <string name="checkin_energy_2">Mittel</string>
+    <string name="checkin_energy_3">Viel</string>
+    <string name="checkin_note">Eine Zeile zum Tag</string>
+    <string name="checkin_skip">Überspringen</string>
+    <string name="checkin_save">Speichern</string>
 </resources>
