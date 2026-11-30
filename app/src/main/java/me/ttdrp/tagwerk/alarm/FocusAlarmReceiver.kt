@@ -23,5 +23,6 @@ class FocusAlarmReceiver : BroadcastReceiver() {
             FocusAlarms.message(session, task, now)?.let(scheduler::show)
         }
         scheduler.scheduleNext(state, now)
+        scheduler.refreshLive(state, now)
     }
 }

@@ -21,15 +21,20 @@ import me.ttdrp.tagwerk.model.FocusClock
 class FocusAlarmScheduler(private val context: Context) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
+    private val live = FocusLiveNotification(context)
 
     /** Nach jeder Änderung am Timer: stellt den Alarm neu und räumt eine überholte Meldung weg. */
     fun sync(state: AppState, nowMs: Long) {
         scheduleNext(state, nowMs)
+        live.update(state, nowMs)
         val session = state.focus
         if (session == null || FocusClock.remainingMs(session, nowMs) > 0) {
             notifications.cancel(NOTIFICATION_ID)
         }
     }
+
+    /** Nach einem Alarm: Der Balken der Live-Meldung rückt an die neue Step-Grenze. */
+    fun refreshLive(state: AppState, nowMs: Long) = live.update(state, nowMs)
 
     fun scheduleNext(state: AppState, nowMs: Long) {
         val session = state.focus

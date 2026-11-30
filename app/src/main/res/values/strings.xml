@@ -359,4 +359,10 @@
     <string name="checkin_note">One line about today</string>
     <string name="checkin_skip">Skip</string>
     <string name="checkin_save">Save</string>
+    <!-- Focus live update -->
+    <string name="channel_focus_live">Focus in progress</string>
+    <string name="channel_focus_live_description">Shows the running timer with its steps in the status bar</string>
+    <string name="live_running">In focus</string>
+    <string name="live_overtime">Over time</string>
+    <string name="live_step">Step %1$d of %2$d: %3$s</string>
 </resources>

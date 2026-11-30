@@ -104,6 +104,15 @@ data class DayLog(
     val note: String = "",
 )
 
+/** Ein beendeter Focus: [durationMs] ohne Pausen, [completed] ob er mit "Erledigt" endete statt mit Abbrechen. */
+@Serializable
+data class FocusRecord(
+    val taskId: String,
+    val startedAtMs: Long,
+    val durationMs: Long,
+    val completed: Boolean,
+)
+
 @Serializable
 data class AppState(
     val tasks: List<Task> = emptyList(),
@@ -111,4 +120,5 @@ data class AppState(
     val focus: FocusSession? = null,
     val seeded: Boolean = false,
     val dayLogs: List<DayLog> = emptyList(),
+    val focusLog: List<FocusRecord> = emptyList(),
 )
