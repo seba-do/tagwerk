@@ -312,4 +312,14 @@
     <string name="settings_dev">Nur für Entwicklung</string>
     <string name="settings_base_url">API-Basis-URL (leer = Anthropic)</string>
     <string name="settings_apply_url">URL übernehmen</string>
+    <!-- Week view -->
+    <string name="view_day">Tag</string>
+    <string name="view_week">Woche</string>
+    <string name="week_range_pattern">d. MMM</string>
+    <string name="week_load">%1$s verplant</string>
+    <string name="week_load_none">Frei</string>
+    <string name="week_empty_day">Nichts geplant</string>
+    <string name="week_drag_hint">Halte eine Aufgabe gedrückt und zieh sie auf einen anderen Tag.</string>
+    <string name="scope_move_title">Verschieben</string>
+    <string name="cd_open_day">%1$s öffnen</string>
 </resources>

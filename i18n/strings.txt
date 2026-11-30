@@ -325,3 +325,14 @@ settings_data_text | Tasks stay on this device. There is no account, no ads and 
 settings_dev | Development only | Nur für Entwicklung
 settings_base_url | API base URL (empty = Anthropic) | API-Basis-URL (leer = Anthropic)
 settings_apply_url | Apply URL | URL übernehmen
+
+# Week view
+view_day | Day | Tag
+view_week | Week | Woche
+week_range_pattern | MMM d | d. MMM
+week_load | %1$s planned | %1$s verplant
+week_load_none | Free | Frei
+week_empty_day | Nothing planned | Nichts geplant
+week_drag_hint | Hold a task and drag it to another day. | Halte eine Aufgabe gedrückt und zieh sie auf einen anderen Tag.
+scope_move_title | Move | Verschieben
+cd_open_day | Open %1$s | %1$s öffnen
