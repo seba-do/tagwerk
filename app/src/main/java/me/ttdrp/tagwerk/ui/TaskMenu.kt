@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -108,6 +109,7 @@ fun TaskMenu(
             }
         } else {
             MenuRow(Icons.Outlined.ContentCopy, str(R.string.menu_duplicate)) { closeThen { vm.duplicateTask(task) } }
+            MenuRow(Icons.Outlined.BookmarkAdd, str(R.string.menu_save_template)) { closeThen { vm.saveAsTemplate(task) } }
             if (targets.isNotEmpty()) {
                 MenuRow(Icons.Outlined.Upload, str(R.string.menu_move_to_list)) { pickList = true }
             }

@@ -93,10 +93,25 @@ data class FocusSession(
     val pausedTotalMs: Long = 0,
 )
 
+/** Wiederverwendbarer Schnappschuss einer Aufgabe. Ohne Tag, Liste, Wiederholung und Erledigt-Stand. */
+@Serializable
+data class TaskTemplate(
+    val id: String = newId(),
+    val name: String,
+    val title: String,
+    val emoji: String = "✅",
+    val tint: Int = 0,
+    val color: Int? = null,
+    val minutes: Int = 30,
+    val daypart: Daypart = Daypart.ANYTIME,
+    val steps: List<Subtask> = emptyList(),
+)
+
 @Serializable
 data class AppState(
     val tasks: List<Task> = emptyList(),
     val lists: List<TodoList> = emptyList(),
     val focus: FocusSession? = null,
     val seeded: Boolean = false,
+    val templates: List<TaskTemplate> = emptyList(),
 )

@@ -312,4 +312,18 @@
     <string name="settings_dev">Development only</string>
     <string name="settings_base_url">API base URL (empty = Anthropic)</string>
     <string name="settings_apply_url">Apply URL</string>
+    <!-- Templates -->
+    <string name="menu_save_template">Save as template</string>
+    <string name="notice_template_saved">Saved “%1$s” as a template</string>
+    <string name="notice_template_inserted">Added “%1$s”</string>
+    <string name="notice_template_deleted">Template “%1$s” deleted</string>
+    <string name="templates_header">Templates</string>
+    <string name="templates_empty">Save a task as a template from its menu.</string>
+    <string name="template_from">From template</string>
+    <string name="template_insert_today">Plan for today</string>
+    <string name="template_insert_day">Plan for another day</string>
+    <string name="template_insert_list">Add to %1$s</string>
+    <string name="template_rename">Rename</string>
+    <string name="template_delete">Delete template</string>
+    <string name="template_steps">%1$d steps</string>
 </resources>

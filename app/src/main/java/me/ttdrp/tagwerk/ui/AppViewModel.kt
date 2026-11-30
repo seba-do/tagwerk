@@ -43,6 +43,8 @@ import me.ttdrp.tagwerk.model.Repeat
 import me.ttdrp.tagwerk.model.Reorder
 import me.ttdrp.tagwerk.model.Subtask
 import me.ttdrp.tagwerk.model.Task
+import me.ttdrp.tagwerk.model.TaskTemplate
+import me.ttdrp.tagwerk.model.Templates
 import me.ttdrp.tagwerk.model.TodoList
 import me.ttdrp.tagwerk.model.newId
 import me.ttdrp.tagwerk.model.str
@@ -242,6 +244,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun moveToList(task: Task, list: TodoList) {
         saveTask(task.copy(kind = Kind.TODO, epochDay = null, startMinute = null, listId = list.id))
         notify(str(R.string.notice_moved_to_list, task.title, list.name))
+    }
+
+    // ---- Vorlagen ----
+
+    fun saveAsTemplate(task: Task) {
+        store.update { s -> s.copy(templates = s.templates + Templates.fromTask(task)) }
+        notify(str(R.string.notice_template_saved, task.title))
+    }
+
+    fun insertTemplate(template: TaskTemplate, target: Templates.Target) {
+        saveTask(Templates.instantiate(template, target))
+        notify(str(R.string.notice_template_inserted, template.title))
+    }
+
+    fun renameTemplate(id: String, name: String) = store.update { s -> s.copy(templates = Templates.rename(s.templates, id, name)) }
+
+    fun deleteTemplate(template: TaskTemplate) {
+        store.update { s -> s.copy(templates = Templates.delete(s.templates, template.id)) }
+        notify(str(R.string.notice_template_deleted, template.name))
     }
 
     fun addList(name: String) = store.update { s ->

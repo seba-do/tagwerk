@@ -91,6 +91,8 @@ import me.ttdrp.tagwerk.model.Quadrant
 import me.ttdrp.tagwerk.model.Reorder
 import me.ttdrp.tagwerk.model.isDraggableGrouping
 import me.ttdrp.tagwerk.model.Task
+import me.ttdrp.tagwerk.model.TaskTemplate
+import androidx.compose.material.icons.outlined.Bookmarks
 import me.ttdrp.tagwerk.model.groupTasks
 
 @Composable
@@ -121,6 +123,8 @@ fun TodoScreen(
     val open = listTasks.filterNot { it.isDone }
     val done = listTasks.filter { it.isDone }
     var showDone by rememberSaveable { mutableStateOf(false) }
+    var showTemplates by rememberSaveable { mutableStateOf(true) }
+    var templateFor by remember { mutableStateOf<TaskTemplate?>(null) }
     val feedback = LocalFeedback.current
     val listState = rememberLazyListState()
     val sections = groupTasks(sortTasks(open, sort), grouping)
@@ -355,6 +359,29 @@ fun TodoScreen(
                         }
                     }
                 }
+
+                if (reorder.draggedId == null) {
+                    item(key = "templates-h") {
+                        SectionHeader(
+                            label = str(R.string.templates_header),
+                            count = state.templates.size,
+                            expanded = showTemplates,
+                            onToggle = { showTemplates = !showTemplates },
+                            leading = Icons.Outlined.Bookmarks,
+                            modifier = Modifier.animateItem().padding(top = 12.dp),
+                        )
+                    }
+                    if (showTemplates) {
+                        if (state.templates.isEmpty()) {
+                            item(key = "templates-empty") {
+                                DashedCard(str(R.string.templates_empty), onClick = {}, showPlus = false, modifier = Modifier.animateItem())
+                            }
+                        }
+                        items(state.templates, key = { "t-${it.id}" }) { template ->
+                            TemplateRow(template, onClick = { templateFor = template }, modifier = Modifier.animateItem())
+                        }
+                    }
+                }
             }
             DragLayer(reorder) { id ->
                 open.firstOrNull { it.id == id }?.let { TaskCard(task = it, onClick = {}, onToggle = {}) }
@@ -372,6 +399,10 @@ fun TodoScreen(
             onBreakDown = onBreakDown,
             onStart = onStart,
         )
+    }
+
+    templateFor?.let { template ->
+        TemplateActions(template, list, vm, onDismiss = { templateFor = null })
     }
 
     if (askNewList) {

@@ -325,3 +325,18 @@ settings_data_text | Tasks stay on this device. There is no account, no ads and 
 settings_dev | Development only | Nur für Entwicklung
 settings_base_url | API base URL (empty = Anthropic) | API-Basis-URL (leer = Anthropic)
 settings_apply_url | Apply URL | URL übernehmen
+
+# Templates
+menu_save_template | Save as template | Als Vorlage speichern
+notice_template_saved | Saved “%1$s” as a template | „%1$s“ als Vorlage gespeichert
+notice_template_inserted | Added “%1$s” | „%1$s“ hinzugefügt
+notice_template_deleted | Template “%1$s” deleted | Vorlage „%1$s“ gelöscht
+templates_header | Templates | Vorlagen
+templates_empty | Save a task as a template from its menu. | Speichere eine Aufgabe über ihr Menü als Vorlage.
+template_from | From template | Aus Vorlage
+template_insert_today | Plan for today | Heute einplanen
+template_insert_day | Plan for another day | Anderen Tag wählen
+template_insert_list | Add to %1$s | Auf %1$s legen
+template_rename | Rename | Umbenennen
+template_delete | Delete template | Vorlage löschen
+template_steps | %1$d steps | %1$d Schritte
