@@ -45,6 +45,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -109,6 +110,7 @@ fun PlanScreen(
     vm: AppViewModel,
     modifier: Modifier,
     onOpenSettings: () -> Unit,
+    onOpenInsights: () -> Unit,
     onEdit: (Task) -> Unit,
     onBreakDown: (Task) -> Unit,
     onNew: (Task) -> Unit,
@@ -193,6 +195,7 @@ fun PlanScreen(
             if (day == today && java.time.LocalTime.now().hour >= WRAP_UP_FROM_HOUR) {
                 PillLabel(str(R.string.wrapup_button), onClick = { vm.requestOpenWrapUp() })
             }
+            RoundIconButton(Icons.Outlined.Insights, str(R.string.insights_open), onOpenInsights)
             RoundIconButton(Icons.Outlined.Settings, str(R.string.settings), onOpenSettings)
             RoundIconButton(
                 Icons.Filled.Add,
