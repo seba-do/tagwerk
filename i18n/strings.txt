@@ -394,3 +394,13 @@ template_insert_list | Add to %1$s | Auf %1$s legen
 template_rename | Rename | Umbenennen
 template_delete | Delete template | Vorlage löschen
 template_steps | %1$d steps | %1$d Schritte
+# Week view
+view_day | Day | Tag
+view_week | Week | Woche
+week_range_pattern | MMM d | d. MMM
+week_load | %1$s planned | %1$s verplant
+week_load_none | Free | Frei
+week_empty_day | Nothing planned | Nichts geplant
+week_drag_hint | Hold a task and drag it to another day. | Halte eine Aufgabe gedrückt und zieh sie auf einen anderen Tag.
+scope_move_title | Move | Verschieben
+cd_open_day | Open %1$s | %1$s öffnen

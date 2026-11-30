@@ -379,4 +379,14 @@
     <string name="template_rename">Rename</string>
     <string name="template_delete">Delete template</string>
     <string name="template_steps">%1$d steps</string>
+    <!-- Week view -->
+    <string name="view_day">Day</string>
+    <string name="view_week">Week</string>
+    <string name="week_range_pattern">MMM d</string>
+    <string name="week_load">%1$s planned</string>
+    <string name="week_load_none">Free</string>
+    <string name="week_empty_day">Nothing planned</string>
+    <string name="week_drag_hint">Hold a task and drag it to another day.</string>
+    <string name="scope_move_title">Move</string>
+    <string name="cd_open_day">Open %1$s</string>
 </resources>

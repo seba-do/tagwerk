@@ -90,6 +90,7 @@ import me.ttdrp.tagwerk.model.Recurrence
 import me.ttdrp.tagwerk.model.Reorder
 import me.ttdrp.tagwerk.model.Swipes
 import me.ttdrp.tagwerk.model.Task
+import me.ttdrp.tagwerk.model.WeekPlan
 import me.ttdrp.tagwerk.model.daypartOf
 import me.ttdrp.tagwerk.model.groupDayEntries
 import java.time.DayOfWeek
@@ -119,6 +120,8 @@ fun PlanScreen(
     var showDone by rememberSaveable { mutableStateOf(false) }
     var leftoversOpen by rememberSaveable { mutableStateOf(true) }
     var carryFor by remember { mutableStateOf<Task?>(null) }
+    var weekMode by rememberSaveable { mutableStateOf(false) }
+    var moveAsk by remember { mutableStateOf<WeekPlan.Move.AskScope?>(null) }
     val collapsed = rememberCollapsedSections()
     val day = LocalDate.ofEpochDay(dayValue)
     val today = LocalDate.now()
@@ -140,6 +143,10 @@ fun PlanScreen(
         value = vm.eventsFor(LocalDate.ofEpochDay(dayValue))
     }
     val sections = groupDayEntries(open, events, day, zone)
+    val monday = WeekPlan.monday(day)
+    val weekEvents by produceState(emptyMap<LocalDate, List<CalendarEvent>>(), monday, calendarVersion, weekMode) {
+        if (weekMode) value = (0L until 7L).map { monday.plusDays(it) }.associateWith { vm.eventsFor(it) }
+    }
     val reorder = rememberReorderController(listState) { key ->
         val id = key as? String ?: return@rememberReorderController null
         when {
@@ -172,6 +179,8 @@ fun PlanScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            ChoicePill(str(R.string.view_day), selected = !weekMode, onClick = { weekMode = false })
+            ChoicePill(str(R.string.view_week), selected = weekMode, onClick = { weekMode = true })
             Spacer(Modifier.weight(1f))
             AnimatedVisibility(
                 visible = day != today,
@@ -198,14 +207,15 @@ fun PlanScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedContent(
-                targetState = day,
+                targetState = if (weekMode) monday to true else day to false,
                 modifier = Modifier.weight(1f),
                 contentAlignment = Alignment.CenterStart,
                 transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) },
                 label = "day-title",
-            ) { shown ->
+            ) { (shown, asWeek) ->
+                val pattern = DateTimeFormatter.ofPattern(str(R.string.week_range_pattern), Locale.getDefault())
                 Text(
-                    shown.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
+                    if (asWeek) "${shown.format(pattern)} – ${shown.plusDays(6).format(pattern)}" else shown.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -213,8 +223,35 @@ fun PlanScreen(
             MonthButton(day, onPick = { dayValue = it.toEpochDay() })
         }
 
-        WeekStrip(day, today, onSelect = { dayValue = it.toEpochDay() })
+        WeekStrip(
+            day,
+            today,
+            onSelect = {
+                dayValue = it.toEpochDay()
+                weekMode = false
+            },
+            onWeek = { dayValue = it.toEpochDay() },
+        )
 
+        if (weekMode) {
+            WeekView(
+                days = WeekPlan.week(state.tasks, weekEvents, day, zone),
+                today = today,
+                onOpenDay = {
+                    dayValue = it.toEpochDay()
+                    weekMode = false
+                },
+                onDrop = { task, target ->
+                    when (val move = WeekPlan.move(state.tasks, task, target)) {
+                        WeekPlan.Move.None -> Unit
+                        is WeekPlan.Move.Direct -> vm.rescheduleTask(task, target)
+                        is WeekPlan.Move.AskScope -> moveAsk = move
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(top = 4.dp, bottom = navClearance()),
+            )
+        } else {
         Box(
             Modifier
                 .weight(1f)
@@ -368,6 +405,19 @@ fun PlanScreen(
                 open.firstOrNull { it.id == id }?.let { TaskCard(task = it, onClick = {}, onToggle = {}) }
             }
         }
+        }
+    }
+
+    moveAsk?.let { move ->
+        ScopeDialog(
+            title = str(R.string.scope_move_title),
+            allowThis = true,
+            onDismiss = { moveAsk = null },
+            onPick = { scope ->
+                vm.editOccurrence(move.edited, move.repeat, scope)
+                moveAsk = null
+            },
+        )
     }
 
     carryFor?.let { task -> CarryActions(task, vm, onDismiss = { carryFor = null }) }
@@ -415,13 +465,13 @@ private fun openEvent(context: Context, event: CalendarEvent, onMissing: (String
 
 /** Drei Wochen liegen nebeneinander: So sieht man beim Wischen schon die nächste kommen. */
 @Composable
-private fun WeekStrip(selected: LocalDate, today: LocalDate, onSelect: (LocalDate) -> Unit) {
+private fun WeekStrip(selected: LocalDate, today: LocalDate, onSelect: (LocalDate) -> Unit, onWeek: (LocalDate) -> Unit = onSelect) {
     val feedback = LocalFeedback.current
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     var width by remember { mutableFloatStateOf(0f) }
     val current by rememberUpdatedState(selected)
-    val select by rememberUpdatedState(onSelect)
+    val select by rememberUpdatedState(onWeek)
     val monday = selected.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
     fun settle(delta: Int) {
