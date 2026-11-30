@@ -312,4 +312,35 @@
     <string name="settings_dev">Nur für Entwicklung</string>
     <string name="settings_base_url">API-Basis-URL (leer = Anthropic)</string>
     <string name="settings_apply_url">URL übernehmen</string>
+    <!-- Left over and day wrap-up -->
+    <string name="leftover_header">Liegengeblieben</string>
+    <string name="leftover_hint">Noch offen von früheren Tagen. Gib jeder Aufgabe einen Platz.</string>
+    <string name="leftover_stuck_hint">Manche rutschen immer wieder. Vielleicht gehören sie auf eine Liste?</string>
+    <string name="leftover_from">vom %1$s</string>
+    <string name="leftover_from_pattern">EEE, d. MMM</string>
+    <string name="leftover_stuck">%1$d× verschoben</string>
+    <string name="carry_tomorrow">Morgen</string>
+    <string name="carry_all_today">Alle auf heute</string>
+    <string name="carry_all_tomorrow">Alle auf morgen</string>
+    <string name="carry_other_day">Anderen Tag wählen</string>
+    <string name="carry_to_list">Auf eine Liste legen</string>
+    <string name="carry_done">Als erledigt markieren</string>
+    <string name="carry_drop">Loslassen</string>
+    <string name="notice_carried_all">%1$d Aufgaben geplant für %2$s</string>
+    <string name="wrapup_title">Tag abschließen</string>
+    <string name="wrapup_button">Abschluss</string>
+    <string name="wrapup_summary">%1$d erledigt · %2$s</string>
+    <string name="wrapup_summary_none">Heute nichts abgehakt. Kommt auch vor.</string>
+    <string name="wrapup_open_header">Noch offen</string>
+    <string name="wrapup_all_sorted">Alles hat seinen Platz. Gute Nacht.</string>
+    <string name="wrapup_finish">Fertig</string>
+    <string name="wrapup_notification_title">Tag abschließen</string>
+    <string name="wrapup_notification_text">%1$d erledigt, %2$d noch offen. Wohin damit?</string>
+    <string name="channel_wrapup">Tagesabschluss</string>
+    <string name="channel_wrapup_description">Abends ein kurzer Anstoß, Offenes einzusortieren</string>
+    <string name="settings_wrapup">Tagesabschluss</string>
+    <string name="settings_wrapup_reminder">Abendliche Erinnerung</string>
+    <string name="settings_wrapup_time">Uhrzeit</string>
+    <string name="settings_wrapup_auto">Liegengebliebenes automatisch auf heute</string>
+    <string name="settings_wrapup_hint">Wiederkehrende Aufgaben wandern nie mit. Eine feste Uhrzeit entfällt, die Tageszeit bleibt.</string>
 </resources>

@@ -325,3 +325,35 @@ settings_data_text | Tasks stay on this device. There is no account, no ads and 
 settings_dev | Development only | Nur für Entwicklung
 settings_base_url | API base URL (empty = Anthropic) | API-Basis-URL (leer = Anthropic)
 settings_apply_url | Apply URL | URL übernehmen
+
+# Left over and day wrap-up
+leftover_header | Left over | Liegengeblieben
+leftover_hint | Still open from earlier days. Give each one a place. | Noch offen von früheren Tagen. Gib jeder Aufgabe einen Platz.
+leftover_stuck_hint | Some of these keep slipping. Maybe they belong on a list? | Manche rutschen immer wieder. Vielleicht gehören sie auf eine Liste?
+leftover_from | from %1$s | vom %1$s
+leftover_from_pattern | EEE, MMM d | EEE, d. MMM
+leftover_stuck | moved %1$d× | %1$d× verschoben
+carry_tomorrow | Tomorrow | Morgen
+carry_all_today | All to today | Alle auf heute
+carry_all_tomorrow | All to tomorrow | Alle auf morgen
+carry_other_day | Pick another day | Anderen Tag wählen
+carry_to_list | Put on a list | Auf eine Liste legen
+carry_done | Mark as done | Als erledigt markieren
+carry_drop | Let it go | Loslassen
+notice_carried_all | %1$d tasks planned for %2$s | %1$d Aufgaben geplant für %2$s
+wrapup_title | Wrap up the day | Tag abschließen
+wrapup_button | Wrap up | Abschluss
+wrapup_summary | %1$d done · %2$s | %1$d erledigt · %2$s
+wrapup_summary_none | Nothing checked off today. That happens too. | Heute nichts abgehakt. Kommt auch vor.
+wrapup_open_header | Still open | Noch offen
+wrapup_all_sorted | Everything has its place. Good night. | Alles hat seinen Platz. Gute Nacht.
+wrapup_finish | Finish | Fertig
+wrapup_notification_title | Wrap up the day | Tag abschließen
+wrapup_notification_text | %1$d done, %2$d still open. Where should they go? | %1$d erledigt, %2$d noch offen. Wohin damit?
+channel_wrapup | Day wrap-up | Tagesabschluss
+channel_wrapup_description | A short evening nudge to sort what is still open | Abends ein kurzer Anstoß, Offenes einzusortieren
+settings_wrapup | Day wrap-up | Tagesabschluss
+settings_wrapup_reminder | Evening reminder | Abendliche Erinnerung
+settings_wrapup_time | Time | Uhrzeit
+settings_wrapup_auto | Move leftovers to today automatically | Liegengebliebenes automatisch auf heute
+settings_wrapup_hint | Recurring tasks are never moved. A fixed time is dropped, the part of the day stays. | Wiederkehrende Aufgaben wandern nie mit. Eine feste Uhrzeit entfällt, die Tageszeit bleibt.

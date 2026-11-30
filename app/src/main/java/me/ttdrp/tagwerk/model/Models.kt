@@ -73,6 +73,8 @@ data class Task(
     val repeat: Repeat? = null,
     val seriesId: String? = null,
     val exceptions: List<Long> = emptyList(),
+    /** Wie oft die Aufgabe schon auf einen späteren Tag übertragen wurde. */
+    val carriedCount: Int = 0,
 ) {
     val isDone: Boolean get() = doneAtMs != null
 

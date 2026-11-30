@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.Recurrence
 import me.ttdrp.tagwerk.model.TaskReminders
+import me.ttdrp.tagwerk.model.WrapUp
 import java.time.ZoneId
 import java.time.LocalDate
 
@@ -116,6 +117,17 @@ fun AppRoot(vm: AppViewModel) {
         }
     }
 
+    var showWrapUp by rememberSaveable { mutableStateOf(false) }
+    val openWrapUp by vm.openWrapUp.collectAsStateWithLifecycle()
+    LaunchedEffect(openWrapUp) {
+        if (openWrapUp) {
+            tab = Tab.PLAN
+            showSettings = false
+            showWrapUp = true
+            vm.wrapUpOpened()
+        }
+    }
+
     val openTask by vm.openTask.collectAsStateWithLifecycle()
     LaunchedEffect(openTask) {
         val id = openTask ?: return@LaunchedEffect
@@ -131,9 +143,11 @@ fun AppRoot(vm: AppViewModel) {
     val context = LocalContext.current
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val reminderSettings by vm.reminderSettings.collectAsStateWithLifecycle()
-    val needsNotifications = remember(state, reminderSettings) {
+    val wrapUpSettings by vm.wrapUpSettings.collectAsStateWithLifecycle()
+    val needsNotifications = remember(state, reminderSettings, wrapUpSettings) {
         state.focus != null ||
-            TaskReminders.nextAtMs(state, reminderSettings, ZoneId.systemDefault(), System.currentTimeMillis()) != null
+            TaskReminders.nextAtMs(state, reminderSettings, ZoneId.systemDefault(), System.currentTimeMillis()) != null ||
+            (wrapUpSettings.reminder && WrapUp.worthAsking(state, LocalDate.now()))
     }
     LaunchedEffect(needsNotifications) {
         val notificationsOn = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
@@ -227,6 +241,8 @@ fun AppRoot(vm: AppViewModel) {
                 )
             }
         }
+
+        if (showWrapUp) WrapUpSheet(state, vm, onDismiss = { showWrapUp = false })
 
         sheet?.let { request ->
             TaskSheet(
