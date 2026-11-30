@@ -343,4 +343,10 @@
     <string name="settings_wrapup_time">Uhrzeit</string>
     <string name="settings_wrapup_auto">Liegengebliebenes automatisch auf heute</string>
     <string name="settings_wrapup_hint">Wiederkehrende Aufgaben wandern nie mit. Eine feste Uhrzeit entfällt, die Tageszeit bleibt.</string>
+    <!-- Focus live update -->
+    <string name="channel_focus_live">Laufender Fokus</string>
+    <string name="channel_focus_live_description">Zeigt den laufenden Timer mit seinen Schritten in der Statusleiste</string>
+    <string name="live_running">Im Fokus</string>
+    <string name="live_overtime">Über der Zeit</string>
+    <string name="live_step">Schritt %1$d von %2$d: %3$s</string>
 </resources>

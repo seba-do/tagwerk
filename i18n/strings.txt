@@ -357,3 +357,9 @@ settings_wrapup_reminder | Evening reminder | Abendliche Erinnerung
 settings_wrapup_time | Time | Uhrzeit
 settings_wrapup_auto | Move leftovers to today automatically | Liegengebliebenes automatisch auf heute
 settings_wrapup_hint | Recurring tasks are never moved. A fixed time is dropped, the part of the day stays. | Wiederkehrende Aufgaben wandern nie mit. Eine feste Uhrzeit entfällt, die Tageszeit bleibt.
+# Focus live update
+channel_focus_live | Focus in progress | Laufender Fokus
+channel_focus_live_description | Shows the running timer with its steps in the status bar | Zeigt den laufenden Timer mit seinen Schritten in der Statusleiste
+live_running | In focus | Im Fokus
+live_overtime | Over time | Über der Zeit
+live_step | Step %1$d of %2$d: %3$s | Schritt %1$d von %2$d: %3$s

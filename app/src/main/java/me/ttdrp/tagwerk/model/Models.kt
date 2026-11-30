@@ -95,10 +95,20 @@ data class FocusSession(
     val pausedTotalMs: Long = 0,
 )
 
+/** Ein beendeter Focus: [durationMs] ohne Pausen, [completed] ob er mit "Erledigt" endete statt mit Abbrechen. */
+@Serializable
+data class FocusRecord(
+    val taskId: String,
+    val startedAtMs: Long,
+    val durationMs: Long,
+    val completed: Boolean,
+)
+
 @Serializable
 data class AppState(
     val tasks: List<Task> = emptyList(),
     val lists: List<TodoList> = emptyList(),
     val focus: FocusSession? = null,
     val seeded: Boolean = false,
+    val focusLog: List<FocusRecord> = emptyList(),
 )

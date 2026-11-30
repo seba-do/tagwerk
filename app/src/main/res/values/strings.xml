@@ -343,4 +343,10 @@
     <string name="settings_wrapup_time">Time</string>
     <string name="settings_wrapup_auto">Move leftovers to today automatically</string>
     <string name="settings_wrapup_hint">Recurring tasks are never moved. A fixed time is dropped, the part of the day stays.</string>
+    <!-- Focus live update -->
+    <string name="channel_focus_live">Focus in progress</string>
+    <string name="channel_focus_live_description">Shows the running timer with its steps in the status bar</string>
+    <string name="live_running">In focus</string>
+    <string name="live_overtime">Over time</string>
+    <string name="live_step">Step %1$d of %2$d: %3$s</string>
 </resources>
