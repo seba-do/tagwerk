@@ -325,3 +325,10 @@ settings_data_text | Tasks stay on this device. There is no account, no ads and 
 settings_dev | Development only | Nur für Entwicklung
 settings_base_url | API base URL (empty = Anthropic) | API-Basis-URL (leer = Anthropic)
 settings_apply_url | Apply URL | URL übernehmen
+
+# Focus live update
+channel_focus_live | Focus in progress | Laufender Fokus
+channel_focus_live_description | Shows the running timer with its steps in the status bar | Zeigt den laufenden Timer mit seinen Schritten in der Statusleiste
+live_running | In focus | Im Fokus
+live_overtime | Over time | Über der Zeit
+live_step | Step %1$d of %2$d: %3$s | Schritt %1$d von %2$d: %3$s

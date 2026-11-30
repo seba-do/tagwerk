@@ -291,7 +291,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         s.copy(focus = s.focus?.let { FocusClock.extend(it, minutes) })
     }
 
-    fun stopFocus() = store.update { it.copy(focus = null) }
+    fun stopFocus() = store.update { FocusClock.stop(it, System.currentTimeMillis()) }
 
     fun finishFocus() = store.update { FocusClock.finish(it, System.currentTimeMillis()) }
 

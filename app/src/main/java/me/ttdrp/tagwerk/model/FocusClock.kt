@@ -31,9 +31,23 @@ object FocusClock {
         s.copy(plannedMs = s.plannedMs + minutes * MINUTE_MS)
 
     fun finish(state: AppState, nowMs: Long): AppState {
-        val id = state.focus?.taskId ?: return state
-        return state.copy(focus = null, tasks = state.tasks.map { if (it.id == id) it.copy(doneAtMs = nowMs) else it })
+        val session = state.focus ?: return state
+        val id = session.taskId
+        return state.copy(
+            focus = null,
+            tasks = state.tasks.map { if (it.id == id) it.copy(doneAtMs = nowMs) else it },
+            focusLog = state.focusLog + record(session, nowMs, completed = true),
+        )
     }
+
+    /** Abbrechen: Die Aufgabe bleibt offen, die Zeit landet trotzdem im Log. */
+    fun stop(state: AppState, nowMs: Long): AppState {
+        val session = state.focus ?: return state
+        return state.copy(focus = null, focusLog = state.focusLog + record(session, nowMs, completed = false))
+    }
+
+    fun record(s: FocusSession, nowMs: Long, completed: Boolean) =
+        FocusRecord(s.taskId, s.startedAtMs, elapsedMs(s, nowMs).coerceAtLeast(0), completed)
 
     /** Index der gerade laufenden Teilaufgabe und ihre Restzeit, oder null ohne Teil-Timer. */
     fun currentStage(subtasks: List<Subtask>, elapsedMs: Long): Stage? {
