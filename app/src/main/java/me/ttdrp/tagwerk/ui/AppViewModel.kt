@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -36,7 +37,10 @@ import me.ttdrp.tagwerk.model.applyGroup
 import me.ttdrp.tagwerk.model.EmojiGuess
 import me.ttdrp.tagwerk.model.FocusClock
 import me.ttdrp.tagwerk.model.Daypart
+import me.ttdrp.tagwerk.model.FocusSound
 import me.ttdrp.tagwerk.model.Kind
+import me.ttdrp.tagwerk.sound.FocusSoundPrefs
+import me.ttdrp.tagwerk.sound.FocusSoundService
 import me.ttdrp.tagwerk.model.Recurrence
 import me.ttdrp.tagwerk.model.ReminderSettings
 import me.ttdrp.tagwerk.model.Repeat
@@ -123,7 +127,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _reminderSettings = MutableStateFlow(taskReminders.settings())
     val reminderSettings: StateFlow<ReminderSettings> = _reminderSettings
 
+    private val _focusSound = MutableStateFlow(FocusSoundPrefs.get(app))
+    val focusSound: StateFlow<FocusSound?> = _focusSound
+    private val soundListener: (FocusSound?) -> Unit = { _focusSound.value = it }
+
     init {
+        FocusSoundPrefs.listeners += soundListener
+        // Der Klang folgt dem Timer: läuft er, läuft der Klang; Pause, Ende oder Abbrechen halten ihn an.
+        viewModelScope.launch {
+            combine(state.map { FocusSoundService.shouldPlay(it) }.distinctUntilChanged(), _focusSound) { play, sound -> play to sound }
+                .distinctUntilChanged()
+                .collect { (_, sound) -> FocusSoundService.sync(getApplication(), state.value, sound) }
+        }
         refreshCalendars()
         viewModelScope.launch {
             state.collect { taskReminders.sync(it, System.currentTimeMillis()) }
@@ -135,6 +150,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { focusAlarms.sync(state.value, System.currentTimeMillis()) }
         }
     }
+
+    override fun onCleared() {
+        FocusSoundPrefs.listeners -= soundListener
+    }
+
+    fun setFocusSound(sound: FocusSound?) = FocusSoundPrefs.set(getApplication(), sound)
 
     fun requestOpenFocus() { _openFocus.value = true }
     fun focusOpened() { _openFocus.value = false }

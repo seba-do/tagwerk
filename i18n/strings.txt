@@ -332,3 +332,14 @@ channel_focus_live_description | Shows the running timer with its steps in the s
 live_running | In focus | Im Fokus
 live_overtime | Over time | Über der Zeit
 live_step | Step %1$d of %2$d: %3$s | Schritt %1$d von %2$d: %3$s
+
+# Focus sounds
+focus_sound_header | Background sound | Hintergrundklang
+sound_none | Silence | Stille
+sound_brown | Brown noise | Braunes Rauschen
+sound_pink | Pink noise | Rosa Rauschen
+sound_rain | Rain | Regen
+sound_playing | Focus sound: %1$s | Fokus-Klang: %1$s
+action_stop_sound | Stop | Stopp
+channel_focus_sound | Focus sound | Fokus-Klang
+channel_focus_sound_description | Keeps the background sound playing while the screen is off | Lässt den Hintergrundklang bei ausgeschaltetem Bildschirm weiterlaufen
