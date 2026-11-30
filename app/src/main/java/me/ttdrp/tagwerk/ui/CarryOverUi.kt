@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,8 @@ import kotlinx.coroutines.launch
 import me.ttdrp.tagwerk.R
 import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.CarryOver
+import me.ttdrp.tagwerk.model.DayLog
+import me.ttdrp.tagwerk.model.DayLogs
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.str
 import java.time.LocalDate
@@ -202,6 +205,8 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit) {
     val summary = CarryOver.summary(state.tasks, today)
     var moreFor by remember { mutableStateOf<Task?>(null) }
     val close: () -> Unit = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } }
+    var checkIn by rememberSaveable { mutableStateOf(false) }
+    var log by remember { mutableStateOf(DayLogs.forDay(state.dayLogs, today) ?: DayLog(today.toEpochDay())) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -215,6 +220,21 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit) {
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp),
         ) {
+            if (checkIn) {
+                CheckInStep(log, onChange = { log = it })
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PillLabel(str(R.string.checkin_skip), onClick = close)
+                    InversePill(str(R.string.checkin_save), null, onClick = {
+                        vm.saveDayLog(log)
+                        close()
+                    })
+                }
+                return@Column
+            }
             Text(str(R.string.wrapup_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
             Text(
                 if (summary.doneCount == 0) {
@@ -254,7 +274,7 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit) {
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp), horizontalArrangement = Arrangement.End) {
-                InversePill(str(R.string.wrapup_finish), null, onClick = close)
+                InversePill(str(R.string.wrapup_next), null, onClick = { checkIn = true })
             }
         }
     }

@@ -104,6 +104,15 @@ data class FocusRecord(
     val completed: Boolean,
 )
 
+/** Abendlicher Check-in: Stimmung 1..5, Energie 1..3, beides optional, dazu eine Zeile Notiz. */
+@Serializable
+data class DayLog(
+    val epochDay: Long,
+    val mood: Int? = null,
+    val energy: Int? = null,
+    val note: String = "",
+)
+
 @Serializable
 data class AppState(
     val tasks: List<Task> = emptyList(),
@@ -111,4 +120,5 @@ data class AppState(
     val focus: FocusSession? = null,
     val seeded: Boolean = false,
     val focusLog: List<FocusRecord> = emptyList(),
+    val dayLogs: List<DayLog> = emptyList(),
 )
