@@ -75,7 +75,11 @@ import kotlinx.coroutines.launch
 import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.FocusClock
 import me.ttdrp.tagwerk.model.FocusSession
+import me.ttdrp.tagwerk.model.FocusSound
 import me.ttdrp.tagwerk.model.Kind
+import me.ttdrp.tagwerk.sound.FocusSoundService
+import androidx.compose.foundation.horizontalScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.ttdrp.tagwerk.model.RingGesture
 import me.ttdrp.tagwerk.model.Recurrence
 import me.ttdrp.tagwerk.model.Task
@@ -264,6 +268,23 @@ private fun ActiveFocus(session: FocusSession, task: Task, vm: AppViewModel) {
             PillLabel(str(R.string.focus_plus_five), onClick = { vm.extendFocus(5) })
             PillLabel(str(R.string.focus_finish), onClick = complete)
             PillLabel(str(R.string.action_cancel), onClick = { vm.stopFocus() })
+        }
+
+        val sound by vm.focusSound.collectAsStateWithLifecycle()
+        val labelContext = LocalContext.current
+        Text(
+            str(R.string.focus_sound_header),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 18.dp, bottom = 6.dp),
+        )
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            (listOf<FocusSound?>(null) + FocusSound.entries).forEach { option ->
+                ChoicePill(FocusSoundService.label(labelContext, option), selected = option == sound, onClick = { vm.setFocusSound(option) })
+            }
         }
 
         // Wird mit dem Timer laufend neu geprüft, also auch nach der Rückkehr aus den Einstellungen.

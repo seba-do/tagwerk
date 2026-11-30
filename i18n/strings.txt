@@ -426,3 +426,14 @@ insights_card_title | Look back on your week | Blick zurück auf die Woche
 insights_card_text | A calm look at what happened, no scores. | Ein ruhiger Blick darauf, was passiert ist, ohne Punkte.
 cd_previous_week | Previous week | Vorherige Woche
 cd_next_week | Next week | Nächste Woche
+
+# Focus sounds
+focus_sound_header | Background sound | Hintergrundklang
+sound_none | Silence | Stille
+sound_brown | Brown noise | Braunes Rauschen
+sound_pink | Pink noise | Rosa Rauschen
+sound_rain | Rain | Regen
+sound_playing | Focus sound: %1$s | Fokus-Klang: %1$s
+action_stop_sound | Stop | Stopp
+channel_focus_sound | Focus sound | Fokus-Klang
+channel_focus_sound_description | Keeps the background sound playing while the screen is off | Lässt den Hintergrundklang bei ausgeschaltetem Bildschirm weiterlaufen

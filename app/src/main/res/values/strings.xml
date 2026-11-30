@@ -410,4 +410,14 @@
     <string name="insights_card_text">A calm look at what happened, no scores.</string>
     <string name="cd_previous_week">Previous week</string>
     <string name="cd_next_week">Next week</string>
+    <!-- Focus sounds -->
+    <string name="focus_sound_header">Background sound</string>
+    <string name="sound_none">Silence</string>
+    <string name="sound_brown">Brown noise</string>
+    <string name="sound_pink">Pink noise</string>
+    <string name="sound_rain">Rain</string>
+    <string name="sound_playing">Focus sound: %1$s</string>
+    <string name="action_stop_sound">Stop</string>
+    <string name="channel_focus_sound">Focus sound</string>
+    <string name="channel_focus_sound_description">Keeps the background sound playing while the screen is off</string>
 </resources>

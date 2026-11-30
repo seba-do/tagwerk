@@ -410,4 +410,14 @@
     <string name="insights_card_text">Ein ruhiger Blick darauf, was passiert ist, ohne Punkte.</string>
     <string name="cd_previous_week">Vorherige Woche</string>
     <string name="cd_next_week">Nächste Woche</string>
+    <!-- Focus sounds -->
+    <string name="focus_sound_header">Hintergrundklang</string>
+    <string name="sound_none">Stille</string>
+    <string name="sound_brown">Braunes Rauschen</string>
+    <string name="sound_pink">Rosa Rauschen</string>
+    <string name="sound_rain">Regen</string>
+    <string name="sound_playing">Fokus-Klang: %1$s</string>
+    <string name="action_stop_sound">Stopp</string>
+    <string name="channel_focus_sound">Fokus-Klang</string>
+    <string name="channel_focus_sound_description">Lässt den Hintergrundklang bei ausgeschaltetem Bildschirm weiterlaufen</string>
 </resources>
