@@ -96,6 +96,7 @@ sealed interface SheetRequest {
 fun AppRoot(vm: AppViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.PLAN) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showInsights by rememberSaveable { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<SheetRequest?>(null) }
     val state by vm.state.collectAsStateWithLifecycle()
     val notice by vm.notice.collectAsStateWithLifecycle()
@@ -163,6 +164,7 @@ fun AppRoot(vm: AppViewModel) {
     }
 
     BackHandler(enabled = showSettings) { showSettings = false }
+    BackHandler(enabled = showInsights && !showSettings) { showInsights = false }
 
     val undo by vm.undo.collectAsStateWithLifecycle()
     LaunchedEffect(undo) {
@@ -190,6 +192,8 @@ fun AppRoot(vm: AppViewModel) {
         ) {
             if (showSettings) {
                 SettingsScreen(vm, Modifier, onClose = { showSettings = false })
+            } else if (showInsights) {
+                InsightsScreen(state, Modifier, onClose = { showInsights = false })
             } else {
                 Crossfade(tab, animationSpec = tween(160), label = "tab") { shown ->
                     tabStates.SaveableStateProvider(shown.name) {
@@ -199,6 +203,7 @@ fun AppRoot(vm: AppViewModel) {
                                 vm = vm,
                                 modifier = Modifier,
                                 onOpenSettings = { showSettings = true },
+                                onOpenInsights = { showInsights = true },
                                 onEdit = { sheet = SheetRequest.Edit(it) },
                                 onBreakDown = { sheet = SheetRequest.Edit(it, breakDown = true) },
                                 onNew = { sheet = SheetRequest.New(it) },
@@ -230,7 +235,7 @@ fun AppRoot(vm: AppViewModel) {
                 snackbar,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = if (showSettings) 16.dp else navClearance()),
+                    .padding(bottom = if (showSettings || showInsights) 16.dp else navClearance()),
             ) { data ->
                 Snackbar(
                     data,
@@ -242,7 +247,9 @@ fun AppRoot(vm: AppViewModel) {
             }
         }
 
-        if (showWrapUp) WrapUpSheet(state, vm, onDismiss = { showWrapUp = false })
+        if (showWrapUp) {
+            WrapUpSheet(state, vm, onDismiss = { showWrapUp = false }, onOpenInsights = { showInsights = true })
+        }
 
         sheet?.let { request ->
             TaskSheet(

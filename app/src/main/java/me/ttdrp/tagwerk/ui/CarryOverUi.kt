@@ -51,6 +51,7 @@ import me.ttdrp.tagwerk.model.DayLog
 import me.ttdrp.tagwerk.model.DayLogs
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.str
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -196,7 +197,7 @@ fun CarryActions(task: Task, vm: AppViewModel, onDismiss: () -> Unit) {
 /** Abends: kurz sehen, was geschafft ist, und dem Rest einen Platz geben. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit) {
+fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit, onOpenInsights: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val today = LocalDate.now()
@@ -246,6 +247,13 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            // Sonntags schließt der Abschluss auch die Woche ab.
+            if (today.dayOfWeek == DayOfWeek.SUNDAY) {
+                InsightsTeaser(
+                    onOpen = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss(); onOpenInsights() } },
+                    modifier = Modifier.padding(top = 14.dp),
+                )
+            }
             if (open.isEmpty()) {
                 Text(
                     str(R.string.wrapup_all_sorted),

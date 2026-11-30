@@ -380,3 +380,25 @@ channel_focus_live_description | Shows the running timer with its steps in the s
 live_running | In focus | Im Fokus
 live_overtime | Over time | Über der Zeit
 live_step | Step %1$d of %2$d: %3$s | Schritt %1$d von %2$d: %3$s
+
+# Weekly insights
+insights_title | Your week | Deine Woche
+insights_open | Weekly review | Wochenrückblick
+insights_range | %1$s – %2$s | %1$s – %2$s
+insights_range_pattern | MMM d | d. MMM
+insights_done_header | Done and planned | Erledigt und geplant
+insights_done_summary | %1$d of %2$d planned tasks done | %1$d von %2$d geplanten Aufgaben erledigt
+insights_focus_header | Focus time | Fokuszeit
+insights_focus_none | No focus sessions this week. | Diese Woche keine Fokuszeit.
+insights_mood_header | Mood and energy | Stimmung und Energie
+insights_mood_none | No check-ins this week. You can add one when you wrap up the day. | Diese Woche keine Check-ins. Du kannst einen beim Tagesabschluss eintragen.
+insights_stuck_header | Keeps slipping | Rutscht immer wieder
+insights_stuck_none | Nothing keeps slipping. | Nichts rutscht dauernd weiter.
+insights_stuck_hint | Maybe smaller, maybe on a list, maybe not at all. | Vielleicht kleiner, vielleicht auf eine Liste, vielleicht gar nicht.
+insights_best_header | Your strongest time of day | Deine stärkste Tageszeit
+insights_best | %1$s · %2$d tasks done | %1$s · %2$d Aufgaben erledigt
+insights_best_none | Not enough done yet to tell. | Noch zu wenig erledigt, um das zu sagen.
+insights_card_title | Look back on your week | Blick zurück auf die Woche
+insights_card_text | A calm look at what happened, no scores. | Ein ruhiger Blick darauf, was passiert ist, ohne Punkte.
+cd_previous_week | Previous week | Vorherige Woche
+cd_next_week | Next week | Nächste Woche

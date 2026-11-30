@@ -40,6 +40,7 @@ import me.ttdrp.tagwerk.model.applyGroup
 import me.ttdrp.tagwerk.model.EmojiGuess
 import me.ttdrp.tagwerk.model.FocusClock
 import me.ttdrp.tagwerk.model.Daypart
+import me.ttdrp.tagwerk.model.Insights
 import me.ttdrp.tagwerk.model.Kind
 import me.ttdrp.tagwerk.model.Recurrence
 import me.ttdrp.tagwerk.model.ReminderSettings
@@ -184,6 +185,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Jedes Öffnen der App: Ein neuer Tag kann begonnen haben. */
     fun onAppResumed() {
         if (_wrapUpSettings.value.autoCarry) carryAutomatically()
+        val pruned = Insights.prune(state.value, LocalDate.now(), ZoneId.systemDefault())
+        if (pruned !== state.value) store.update { Insights.prune(it, LocalDate.now(), ZoneId.systemDefault()) }
     }
 
     private fun carryAutomatically() {
@@ -289,7 +292,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         list?.let { notify(str(R.string.notice_moved_to_list, task.title, it.name)) }
     }
 
-    fun saveDayLog(log: DayLog) = store.update { s -> s.copy(dayLogs = DayLogs.record(s.dayLogs, log)) }
+    fun saveDayLog(log: DayLog) = store.update { s ->
+        Insights.prune(s.copy(dayLogs = DayLogs.record(s.dayLogs, log)), LocalDate.now(), ZoneId.systemDefault())
+    }
 
     fun scheduleToday(task: Task) {
         saveTask(task.copy(kind = Kind.PLAN, epochDay = LocalDate.now().toEpochDay()))

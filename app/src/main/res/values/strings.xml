@@ -365,4 +365,25 @@
     <string name="live_running">In focus</string>
     <string name="live_overtime">Over time</string>
     <string name="live_step">Step %1$d of %2$d: %3$s</string>
+    <!-- Weekly insights -->
+    <string name="insights_title">Your week</string>
+    <string name="insights_open">Weekly review</string>
+    <string name="insights_range">%1$s – %2$s</string>
+    <string name="insights_range_pattern">MMM d</string>
+    <string name="insights_done_header">Done and planned</string>
+    <string name="insights_done_summary">%1$d of %2$d planned tasks done</string>
+    <string name="insights_focus_header">Focus time</string>
+    <string name="insights_focus_none">No focus sessions this week.</string>
+    <string name="insights_mood_header">Mood and energy</string>
+    <string name="insights_mood_none">No check-ins this week. You can add one when you wrap up the day.</string>
+    <string name="insights_stuck_header">Keeps slipping</string>
+    <string name="insights_stuck_none">Nothing keeps slipping.</string>
+    <string name="insights_stuck_hint">Maybe smaller, maybe on a list, maybe not at all.</string>
+    <string name="insights_best_header">Your strongest time of day</string>
+    <string name="insights_best">%1$s · %2$d tasks done</string>
+    <string name="insights_best_none">Not enough done yet to tell.</string>
+    <string name="insights_card_title">Look back on your week</string>
+    <string name="insights_card_text">A calm look at what happened, no scores.</string>
+    <string name="cd_previous_week">Previous week</string>
+    <string name="cd_next_week">Next week</string>
 </resources>

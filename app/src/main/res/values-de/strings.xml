@@ -365,4 +365,25 @@
     <string name="live_running">Im Fokus</string>
     <string name="live_overtime">Über der Zeit</string>
     <string name="live_step">Schritt %1$d von %2$d: %3$s</string>
+    <!-- Weekly insights -->
+    <string name="insights_title">Deine Woche</string>
+    <string name="insights_open">Wochenrückblick</string>
+    <string name="insights_range">%1$s – %2$s</string>
+    <string name="insights_range_pattern">d. MMM</string>
+    <string name="insights_done_header">Erledigt und geplant</string>
+    <string name="insights_done_summary">%1$d von %2$d geplanten Aufgaben erledigt</string>
+    <string name="insights_focus_header">Fokuszeit</string>
+    <string name="insights_focus_none">Diese Woche keine Fokuszeit.</string>
+    <string name="insights_mood_header">Stimmung und Energie</string>
+    <string name="insights_mood_none">Diese Woche keine Check-ins. Du kannst einen beim Tagesabschluss eintragen.</string>
+    <string name="insights_stuck_header">Rutscht immer wieder</string>
+    <string name="insights_stuck_none">Nichts rutscht dauernd weiter.</string>
+    <string name="insights_stuck_hint">Vielleicht kleiner, vielleicht auf eine Liste, vielleicht gar nicht.</string>
+    <string name="insights_best_header">Deine stärkste Tageszeit</string>
+    <string name="insights_best">%1$s · %2$d Aufgaben erledigt</string>
+    <string name="insights_best_none">Noch zu wenig erledigt, um das zu sagen.</string>
+    <string name="insights_card_title">Blick zurück auf die Woche</string>
+    <string name="insights_card_text">Ein ruhiger Blick darauf, was passiert ist, ohne Punkte.</string>
+    <string name="cd_previous_week">Vorherige Woche</string>
+    <string name="cd_next_week">Nächste Woche</string>
 </resources>
