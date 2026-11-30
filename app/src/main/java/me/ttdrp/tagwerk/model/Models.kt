@@ -113,6 +113,20 @@ data class DayLog(
     val note: String = "",
 )
 
+/** Wiederverwendbarer Schnappschuss einer Aufgabe. Ohne Tag, Liste, Wiederholung und Erledigt-Stand. */
+@Serializable
+data class TaskTemplate(
+    val id: String = newId(),
+    val name: String,
+    val title: String,
+    val emoji: String = "✅",
+    val tint: Int = 0,
+    val color: Int? = null,
+    val minutes: Int = 30,
+    val daypart: Daypart = Daypart.ANYTIME,
+    val steps: List<Subtask> = emptyList(),
+)
+
 @Serializable
 data class AppState(
     val tasks: List<Task> = emptyList(),
@@ -121,4 +135,5 @@ data class AppState(
     val seeded: Boolean = false,
     val focusLog: List<FocusRecord> = emptyList(),
     val dayLogs: List<DayLog> = emptyList(),
+    val templates: List<TaskTemplate> = emptyList(),
 )

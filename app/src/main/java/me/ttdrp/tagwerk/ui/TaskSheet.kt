@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EventAvailable
@@ -106,6 +107,8 @@ import me.ttdrp.tagwerk.model.Priority
 import me.ttdrp.tagwerk.model.Quadrant
 import me.ttdrp.tagwerk.model.Subtask
 import me.ttdrp.tagwerk.model.Task
+import me.ttdrp.tagwerk.model.TaskTemplate
+import me.ttdrp.tagwerk.model.Templates
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -219,8 +222,22 @@ fun TaskSheet(
             daypart = it
             startMinute = null
         }
+        val useTemplate: (TaskTemplate) -> Unit = { template ->
+            val applied = Templates.applyTo(edited(), template)
+            title = applied.title
+            emoji = applied.emoji
+            emojiTouched = true
+            color = applied.color
+            minutes = applied.minutes
+            durationChosen = true
+            daypart = applied.daypart
+            startMinute = null
+            steps.clear()
+            steps.addAll(applied.subtasks)
+        }
         if (!full) {
             QuickAdd(
+                templates = if (isNew) state.templates.map { t -> "${t.emoji} ${t.name}" to { useTemplate(t) } } else emptyList(),
                 title = title,
                 onTitle = {
                     title = it
@@ -403,6 +420,7 @@ fun TaskSheet(
 
 @Composable
 private fun QuickAdd(
+    templates: List<Pair<String, () -> Unit>>,
     title: String,
     onTitle: (String) -> Unit,
     kind: Kind,
@@ -497,6 +515,9 @@ private fun QuickAdd(
             )
             if (kind == Kind.PLAN) {
                 MenuChip(label = repeat?.label ?: NO_REPEAT, icon = Icons.Outlined.Repeat, options = repeatOptions)
+            }
+            if (templates.isNotEmpty()) {
+                MenuChip(label = str(R.string.template_from), icon = Icons.Outlined.Bookmarks, options = templates)
             }
             Box(
                 Modifier

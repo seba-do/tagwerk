@@ -365,4 +365,18 @@
     <string name="checkin_note">Eine Zeile zum Tag</string>
     <string name="checkin_skip">Überspringen</string>
     <string name="checkin_save">Speichern</string>
+    <!-- Templates -->
+    <string name="menu_save_template">Als Vorlage speichern</string>
+    <string name="notice_template_saved">„%1$s“ als Vorlage gespeichert</string>
+    <string name="notice_template_inserted">„%1$s“ hinzugefügt</string>
+    <string name="notice_template_deleted">Vorlage „%1$s“ gelöscht</string>
+    <string name="templates_header">Vorlagen</string>
+    <string name="templates_empty">Speichere eine Aufgabe über ihr Menü als Vorlage.</string>
+    <string name="template_from">Aus Vorlage</string>
+    <string name="template_insert_today">Heute einplanen</string>
+    <string name="template_insert_day">Anderen Tag wählen</string>
+    <string name="template_insert_list">Auf %1$s legen</string>
+    <string name="template_rename">Umbenennen</string>
+    <string name="template_delete">Vorlage löschen</string>
+    <string name="template_steps">%1$d Schritte</string>
 </resources>
