@@ -34,10 +34,13 @@ object TodayWidget {
     fun toggleStep(tasks: List<Task>, taskId: String, stepId: String): List<Task> {
         val task = Recurrence.find(tasks, taskId) ?: return tasks
         if (task.subtasks.none { it.id == stepId }) return tasks
-        return Recurrence.upsert(
-            tasks,
-            task.copy(subtasks = task.subtasks.map { if (it.id == stepId) it.copy(done = !it.done) else it }),
-        )
+        return Recurrence.upsert(tasks, task.withStepToggled(stepId))
+    }
+
+    /** Wie das Abhaken in der App. Eine Serie bekommt dabei eine eigene Instanz für den Tag. */
+    fun toggleDone(tasks: List<Task>, taskId: String, nowMs: Long): List<Task> {
+        val task = Recurrence.find(tasks, taskId) ?: return tasks
+        return Recurrence.upsert(tasks, task.withDoneToggled(nowMs))
     }
 
     fun togglePause(session: FocusSession, nowMs: Long): FocusSession =

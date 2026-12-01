@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import me.ttdrp.tagwerk.model.Kind
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.Recurrence
 import me.ttdrp.tagwerk.model.TaskReminders
@@ -138,6 +139,15 @@ fun AppRoot(vm: AppViewModel) {
             sheet = SheetRequest.Edit(task)
         }
         vm.taskOpened()
+    }
+
+    val openNew by vm.openNew.collectAsStateWithLifecycle()
+    LaunchedEffect(openNew) {
+        val template = openNew ?: return@LaunchedEffect
+        tab = if (template.kind == Kind.TODO) Tab.TODOS else Tab.PLAN
+        showSettings = false
+        sheet = SheetRequest.New(template)
+        vm.newOpened()
     }
 
     // Gefragt wird erst, wenn eine Meldung ansteht: beim ersten Timer oder der ersten Aufgabe mit Uhrzeit.

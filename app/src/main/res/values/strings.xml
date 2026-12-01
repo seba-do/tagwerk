@@ -3,10 +3,14 @@
 <resources>
     <!-- App and widgets -->
     <string name="app_name">Tagwerk</string>
-    <string name="widget_small_label">Tagwerk: Next task</string>
-    <string name="widget_small_description">Shows today\'s next task and starts it.</string>
-    <string name="widget_wide_label">Tagwerk: Task with steps</string>
-    <string name="widget_wide_description">Shows today\'s next task and lets you check off its steps.</string>
+    <string name="widget_small_label">Tagwerk: Focus</string>
+    <string name="widget_small_description">Shows the running focus timer or starts today\'s next task. Wider, it lists the steps to check off.</string>
+    <string name="widget_wide_label">Tagwerk: Focus with steps</string>
+    <string name="widget_wide_description">The focus widget, placed wide: timer or next task together with its steps to check off.</string>
+    <string name="widget_day_label">Tagwerk: Today</string>
+    <string name="widget_day_description">Today\'s tasks at a glance. Wider, grouped by time of day and ready to check off.</string>
+    <string name="widget_list_label">Tagwerk: List</string>
+    <string name="widget_list_description">The open to-dos of one list. Wider, sorted by priority and ready to check off.</string>
     <!-- Model -->
     <string name="daypart_anytime">Anytime</string>
     <string name="daypart_morning">Morning</string>
@@ -70,6 +74,24 @@
     <string name="widget_check_step">Check off step</string>
     <string name="widget_add_step">Add a step</string>
     <string name="widget_all_done">All done</string>
+    <string name="widget_add_task">New task</string>
+    <string name="widget_check_task">Check off task</string>
+    <string name="widget_day_header_pattern">EEEE d</string>
+    <string name="widget_list_header">%1$s (%2$d)</string>
+    <string name="widget_list_empty">Nothing open</string>
+    <string name="widget_day_empty">Nothing planned for today</string>
+    <string name="widget_list_none">To-dos without a list</string>
+    <string name="widget_list_missing">List deleted</string>
+    <string name="widget_config_title">Which list should the widget show?</string>
+    <string name="widget_preview_weekday">Monday</string>
+    <string name="widget_preview_day_title">Monday 9</string>
+    <string name="widget_preview_task1">Morning routine</string>
+    <string name="widget_preview_task2">Deep work</string>
+    <string name="widget_preview_task3">Go for a run</string>
+    <string name="widget_preview_list_title">Home (3)</string>
+    <string name="widget_preview_todo1">Pay the bill</string>
+    <string name="widget_preview_todo2">Do the laundry</string>
+    <string name="widget_preview_todo3">Tidy the basement</string>
     <string name="action_done">Done</string>
     <string name="action_resume">Resume</string>
     <string name="action_pause">Pause</string>

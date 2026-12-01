@@ -1,17 +1,11 @@
 package me.ttdrp.tagwerk.widget
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.net.Uri
 import android.os.SystemClock
 import android.text.SpannableString
 import android.text.Spanned
@@ -22,11 +16,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
-import me.ttdrp.tagwerk.MainActivity
 import me.ttdrp.tagwerk.R
-import me.ttdrp.tagwerk.alarm.FocusAlarmScheduler
-import me.ttdrp.tagwerk.alarm.TaskReminderScheduler
-import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.EmojiGuess
 import me.ttdrp.tagwerk.model.FocusClock
 import me.ttdrp.tagwerk.model.FocusSession
@@ -37,33 +27,19 @@ import me.ttdrp.tagwerk.model.shownEmoji
 import me.ttdrp.tagwerk.ui.formatClock
 import me.ttdrp.tagwerk.ui.formatMinutes
 import me.ttdrp.tagwerk.ui.tintColor
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Baut beide Widgets aus dem aktuellen Zustand. Läuft nach jeder Änderung am Speicher. */
+/** Baut das Fokus-Widget aus dem aktuellen Zustand, klein und breit. */
 object TodayWidgetRenderer {
-    const val ACTION_TOGGLE_STEP = "me.ttdrp.tagwerk.widget.TOGGLE_STEP"
-    const val ACTION_REFRESH = "me.ttdrp.tagwerk.widget.REFRESH"
-    const val ACTION_EXTEND = "me.ttdrp.tagwerk.widget.EXTEND"
-    const val ACTION_TOGGLE_PAUSE = "me.ttdrp.tagwerk.widget.TOGGLE_PAUSE"
-    const val ACTION_FINISH = "me.ttdrp.tagwerk.widget.FINISH"
-    const val EXTRA_TASK_ID = "me.ttdrp.tagwerk.widget.TASK_ID"
-    const val EXTRA_STEP_ID = "me.ttdrp.tagwerk.widget.STEP_ID"
-
-    private const val PENDING_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     private const val NOTHING_LEFT_EMOJI = "🌿"
     private const val NOTHING_LEFT_TINT = 2
     private const val TITLE_SIZE_SP = 18f
-    private const val DONE_STEP_COLOR = 0x80FFFFFF.toInt()
     private const val TITLE_MAX_WIDTH_DP = 160f
     private const val RING_SIZE_DP = 84f
     private const val RING_STROKE_DP = 10f
-    private const val RING_TRACK_COLOR = 0xFF2E2842.toInt()
-    private const val RING_COLOR = 0xFFA98AF7.toInt()
 
     private class StepRow(val root: Int, val circle: Int, val emoji: Int, val title: Int, val check: Int)
 
@@ -73,21 +49,24 @@ object TodayWidgetRenderer {
         StepRow(R.id.widget_step3, R.id.widget_step3_circle, R.id.widget_step3_emoji, R.id.widget_step3_title, R.id.widget_step3_check),
     )
 
-    fun updateAll(context: Context, state: AppState) {
-        val app = context.applicationContext
-        val manager = AppWidgetManager.getInstance(app)
-        val small = manager.getAppWidgetIds(ComponentName(app, TodayWidgetProvider::class.java))
-        val wide = manager.getAppWidgetIds(ComponentName(app, TodayWidgetWideProvider::class.java))
-        val zone = ZoneId.systemDefault()
-        val current = TodayWidget.current(state, LocalDate.now(zone), zone)
-        scheduleRefresh(app, active = small.isNotEmpty() || wide.isNotEmpty(), zone, current?.focus)
-        if (small.isNotEmpty()) manager.updateAppWidget(small, build(app, R.layout.widget_today_small, current, wide = false))
-        if (wide.isNotEmpty()) manager.updateAppWidget(wide, build(app, R.layout.widget_today_wide, current, wide = true))
+    fun update(context: Context, manager: AppWidgetManager, small: IntArray, wide: IntArray, current: TodayWidget.Current?) {
+        fun render(id: Int, defaultWide: Boolean) = manager.updateAppWidget(
+            id,
+            Widgets.responsive(
+                manager,
+                id,
+                defaultWide,
+                small = { build(context, R.layout.widget_today_small, current, wide = false) },
+                wide = { build(context, R.layout.widget_today_wide, current, wide = true) },
+            ),
+        )
+        small.forEach { render(it, defaultWide = false) }
+        wide.forEach { render(it, defaultWide = true) }
     }
 
     private fun build(context: Context, layout: Int, current: TodayWidget.Current?, wide: Boolean): RemoteViews {
         val views = RemoteViews(context.packageName, layout)
-        views.setOnClickPendingIntent(R.id.widget_root, if (current?.running == true) openFocus(context) else openApp(context))
+        views.setOnClickPendingIntent(R.id.widget_root, if (current?.running == true) WidgetIntents.openFocus(context) else WidgetIntents.openApp(context))
         if (current == null) {
             showNothingLeft(context, views, wide)
         } else {
@@ -108,7 +87,7 @@ object TodayWidgetRenderer {
 
     private fun showTask(context: Context, views: RemoteViews, current: TodayWidget.Current) {
         val task = current.task
-        val color = task.color?.let { it or 0xFF000000.toInt() } ?: tintColor(task.tint).toArgb()
+        val color = Widgets.taskColor(task)
         views.setTextViewText(R.id.widget_emoji, task.emoji)
         val session = current.focus
         if (session == null) {
@@ -117,7 +96,7 @@ object TodayWidgetRenderer {
             views.setTextViewText(R.id.widget_meta, meta(task))
             showTitle(context, views, task.title)
             views.setTextViewText(R.id.widget_start, context.getString(R.string.widget_start))
-            views.setOnClickPendingIntent(R.id.widget_start, startFocus(context, task.id))
+            views.setOnClickPendingIntent(R.id.widget_start, WidgetIntents.startFocus(context, task.id))
         } else {
             views.setInt(R.id.widget_circle_running, "setColorFilter", color)
             showTimer(context, views, task, session)
@@ -150,9 +129,9 @@ object TodayWidgetRenderer {
         views.setViewVisibility(R.id.widget_controls, View.VISIBLE)
         views.setImageViewResource(R.id.widget_pause, if (paused) R.drawable.widget_play else R.drawable.widget_pause)
         views.setContentDescription(R.id.widget_pause, context.getString(if (paused) R.string.action_resume else R.string.action_pause))
-        views.setOnClickPendingIntent(R.id.widget_extend, timerAction(context, ACTION_EXTEND))
-        views.setOnClickPendingIntent(R.id.widget_pause, timerAction(context, ACTION_TOGGLE_PAUSE))
-        views.setOnClickPendingIntent(R.id.widget_finish, timerAction(context, ACTION_FINISH))
+        views.setOnClickPendingIntent(R.id.widget_extend, WidgetIntents.action(context, WidgetActions.ACTION_EXTEND))
+        views.setOnClickPendingIntent(R.id.widget_pause, WidgetIntents.action(context, WidgetActions.ACTION_TOGGLE_PAUSE))
+        views.setOnClickPendingIntent(R.id.widget_finish, WidgetIntents.action(context, WidgetActions.ACTION_FINISH))
     }
 
     private fun ringBitmap(context: Context, progress: Float): Bitmap {
@@ -169,9 +148,9 @@ object TodayWidgetRenderer {
         val canvas = Canvas(bitmap)
         val center = size / 2f
         val radius = center - inset
-        paint.color = RING_TRACK_COLOR
+        paint.color = context.getColor(R.color.widget_outline)
         canvas.drawCircle(center, center, radius, paint)
-        paint.color = RING_COLOR
+        paint.color = context.getColor(R.color.widget_accent)
         canvas.drawArc(RectF(inset, inset, size - inset, size - inset), -90f, 360f * progress, false, paint)
         paint.style = Paint.Style.FILL
         val angle = progress * 2f * PI.toFloat() - PI.toFloat() / 2f
@@ -191,7 +170,7 @@ object TodayWidgetRenderer {
         val metrics = context.resources.displayMetrics
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = context.resources.getFont(R.font.lora_regular)
-            color = Color.WHITE
+            color = context.getColor(R.color.widget_on_surface)
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TITLE_SIZE_SP, metrics)
         }
         val shown = TextUtils.ellipsize(title, paint, TITLE_MAX_WIDTH_DP * metrics.density, TextUtils.TruncateAt.END).toString()
@@ -216,81 +195,19 @@ object TodayWidgetRenderer {
             views.setViewVisibility(row.root, if (step == null) View.GONE else View.VISIBLE)
             if (step != null) showStep(context, views, row, task.id, step)
         }
-        views.setOnClickPendingIntent(R.id.widget_add_step, openTask(context, task.id))
+        views.setOnClickPendingIntent(R.id.widget_add_step, WidgetIntents.openTask(context, task.id))
     }
 
     private fun showStep(context: Context, views: RemoteViews, row: StepRow, taskId: String, step: Subtask) {
         views.setInt(row.circle, "setColorFilter", step.color?.let { it or 0xFF000000.toInt() } ?: tintColor(EmojiGuess.tintFor(step.title)).toArgb())
         views.setTextViewText(row.emoji, step.shownEmoji)
         views.setTextViewText(row.title, if (step.done) struckThrough(step.title) else step.title)
-        views.setTextColor(row.title, if (step.done) DONE_STEP_COLOR else Color.WHITE)
+        Widgets.textColor(context, views, row.title, if (step.done) R.color.widget_on_surface_variant else R.color.widget_on_surface)
         views.setImageViewResource(row.check, if (step.done) R.drawable.widget_check_done else R.drawable.widget_check_open)
-        views.setOnClickPendingIntent(row.check, toggleStep(context, taskId, step.id))
+        views.setOnClickPendingIntent(row.check, WidgetIntents.toggleStep(context, taskId, step.id))
     }
 
     private fun struckThrough(text: String) = SpannableString(text).apply {
         setSpan(StrikethroughSpan(), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
-
-    private fun scheduleRefresh(context: Context, active: Boolean, zone: ZoneId, focus: FocusSession?) {
-        val alarms = context.getSystemService(AlarmManager::class.java)
-        val pending = PendingIntent.getBroadcast(
-            context,
-            0,
-            Intent(context, TodayWidgetProvider::class.java).setAction(ACTION_REFRESH),
-            PENDING_FLAGS,
-        )
-        if (active) {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC, TodayWidget.nextRefreshAtMs(System.currentTimeMillis(), zone, focus), pending)
-        } else {
-            alarms.cancel(pending)
-        }
-    }
-
-    private fun openApp(context: Context) = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, MainActivity::class.java)
-            .setAction(Intent.ACTION_MAIN)
-            .addCategory(Intent.CATEGORY_LAUNCHER)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        PENDING_FLAGS,
-    )
-
-    private fun openFocus(context: Context) = activity(context, "focus") { it.putExtra(FocusAlarmScheduler.EXTRA_OPEN_FOCUS, true) }
-
-    private fun startFocus(context: Context, taskId: String) =
-        activity(context, "start/${Uri.encode(taskId)}") { it.putExtra(TaskReminderScheduler.EXTRA_START_FOCUS, taskId) }
-
-    private fun openTask(context: Context, taskId: String) =
-        activity(context, "task/${Uri.encode(taskId)}") { it.putExtra(TaskReminderScheduler.EXTRA_OPEN_TASK, taskId) }
-
-    /** Die Uri macht die Intents je Aufgabe und Zweck verschieden, sonst teilten sie sich einen PendingIntent. */
-    private fun activity(context: Context, path: String, extras: (Intent) -> Unit) = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, MainActivity::class.java)
-            .setData(Uri.parse("tagwerk://widget/$path"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            .also(extras),
-        PENDING_FLAGS,
-    )
-
-    private fun timerAction(context: Context, action: String) = PendingIntent.getBroadcast(
-        context,
-        0,
-        Intent(context, TodayWidgetProvider::class.java).setAction(action),
-        PENDING_FLAGS,
-    )
-
-    private fun toggleStep(context: Context, taskId: String, stepId: String) = PendingIntent.getBroadcast(
-        context,
-        0,
-        Intent(context, TodayWidgetProvider::class.java)
-            .setAction(ACTION_TOGGLE_STEP)
-            .setData(Uri.parse("tagwerk://widget/toggle/${Uri.encode(taskId)}/${Uri.encode(stepId)}"))
-            .putExtra(EXTRA_TASK_ID, taskId)
-            .putExtra(EXTRA_STEP_ID, stepId),
-        PENDING_FLAGS,
-    )
 }

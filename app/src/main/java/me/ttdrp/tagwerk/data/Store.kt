@@ -14,7 +14,7 @@ import me.ttdrp.tagwerk.model.Subtask
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.TodoList
 import me.ttdrp.tagwerk.model.str
-import me.ttdrp.tagwerk.widget.TodayWidgetRenderer
+import me.ttdrp.tagwerk.widget.Widgets
 import java.io.File
 import java.time.LocalDate
 
@@ -51,7 +51,7 @@ class Store(private val file: File, private val onChange: (AppState) -> Unit = {
          */
         fun shared(context: Context): Store = shared ?: synchronized(this) {
             val app = context.applicationContext
-            shared ?: Store(File(app.filesDir, FILE_NAME)) { TodayWidgetRenderer.updateAll(app, it) }.also { shared = it }
+            shared ?: Store(File(app.filesDir, FILE_NAME)) { Widgets.updateAll(app, it) }.also { shared = it }
         }
     }
 

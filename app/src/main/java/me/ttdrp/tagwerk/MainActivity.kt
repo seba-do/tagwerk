@@ -12,6 +12,7 @@ import me.ttdrp.tagwerk.alarm.WrapUpScheduler
 import me.ttdrp.tagwerk.ui.AppRoot
 import me.ttdrp.tagwerk.ui.AppViewModel
 import me.ttdrp.tagwerk.ui.TagwerkTheme
+import me.ttdrp.tagwerk.widget.WidgetIntents
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
@@ -48,6 +49,10 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra(WrapUpScheduler.EXTRA_OPEN_WRAP_UP, false)) {
             intent.removeExtra(WrapUpScheduler.EXTRA_OPEN_WRAP_UP)
             viewModel.requestOpenWrapUp()
+        }
+        WidgetIntents.newTaskTemplate(intent)?.let {
+            WidgetIntents.clearNewTask(intent)
+            viewModel.requestNew(it)
         }
         if (intent.getBooleanExtra(FocusAlarmScheduler.EXTRA_OPEN_FOCUS, false)) {
             intent.removeExtra(FocusAlarmScheduler.EXTRA_OPEN_FOCUS)

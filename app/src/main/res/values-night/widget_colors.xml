@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget-Farben im dunklen App-Schema. -->
+<resources>
+    <color name="widget_background">#FF141414</color>
+    <color name="widget_surface">#FF1F1F1F</color>
+    <color name="widget_on_surface">#FFFFFFFF</color>
+    <color name="widget_on_surface_variant">#FF9A9A9A</color>
+    <color name="widget_accent">#FFAF8DFF</color>
+    <color name="widget_on_accent">#FF1B1B1B</color>
+    <color name="widget_outline">#FF333333</color>
+</resources>
