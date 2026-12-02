@@ -23,7 +23,7 @@ object FocusAlarms {
         val elapsed = FocusClock.elapsedMs(s, nowMs)
         if (elapsed >= s.plannedMs) return AlarmText(task.title, str(R.string.alarm_time_up))
         if (offsets(s, task.subtasks).none { it <= elapsed }) return null
-        val stage = FocusClock.currentStage(task.subtasks, elapsed)
+        val stage = FocusClock.currentStage(task.subtasks, elapsed, s.stepsFromMs)
         val text = if (stage == null) {
             str(R.string.alarm_steps_done)
         } else {
@@ -40,13 +40,7 @@ object FocusAlarms {
     }
 
     private fun offsets(s: FocusSession, subtasks: List<Subtask>): List<Long> {
-        var boundary = 0L
-        val stepEnds = subtasks.mapNotNull { sub ->
-            sub.minutes?.let {
-                boundary += it * MINUTE_MS
-                boundary
-            }
-        }
+        val stepEnds = FocusClock.stepEnds(subtasks, s.stepsFromMs).map { it.second }
         return (stepEnds.filter { it < s.plannedMs } + s.plannedMs).distinct()
     }
 }

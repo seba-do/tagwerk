@@ -192,7 +192,7 @@ private fun ActiveFocus(session: FocusSession, task: Task, vm: AppViewModel) {
     val progress = FocusClock.progress(session, now)
     val elapsed = FocusClock.elapsedMs(session, now)
     val paused = session.pausedAtMs != null
-    val stage = FocusClock.currentStage(task.subtasks, elapsed)
+    val stage = FocusClock.currentStage(task.subtasks, elapsed, session.stepsFromMs)
     val complete = {
         feedback.taskDone(ringCenter)
         vm.finishFocus()

@@ -8,6 +8,7 @@ import me.ttdrp.tagwerk.R
 import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.Daypart
 import me.ttdrp.tagwerk.model.EmojiGuess
+import me.ttdrp.tagwerk.model.FocusClock
 import me.ttdrp.tagwerk.model.Kind
 import me.ttdrp.tagwerk.model.Priority
 import me.ttdrp.tagwerk.model.Subtask
@@ -31,7 +32,9 @@ class Store(private val file: File, private val onChange: (AppState) -> Unit = {
 
     @Synchronized
     fun update(change: (AppState) -> AppState) {
-        val next = change(mutable.value)
+        val previous = mutable.value
+        // Werden im Fokus Steps abgehakt, zieht der Timer nach, egal ob aus App, Widget oder Meldung.
+        val next = FocusClock.followSteps(previous, change(previous), System.currentTimeMillis())
         mutable.value = next
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(json.encodeToString(AppState.serializer(), next))

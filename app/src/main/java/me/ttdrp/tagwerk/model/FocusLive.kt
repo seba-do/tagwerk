@@ -13,18 +13,14 @@ object FocusLive {
 
     fun track(s: FocusSession, subtasks: List<Subtask>, nowMs: Long): Track {
         val planned = (s.plannedMs / SECOND_MS).toInt().coerceAtLeast(1)
-        val segments = mutableListOf<Int>()
-        var used = 0
-        subtasks.mapNotNull { it.minutes }.forEach { minutes ->
-            val length = minOf(minutes * 60, planned - used)
-            if (length > 0) {
-                segments += length
-                used += length
-            }
-        }
-        if (used < planned) segments += planned - used
-        val points = segments.runningReduce(Int::plus).dropLast(1)
+        // Grenzen: Beginn der offenen Steps (falls im Fokus schon welche abgehakt wurden) und das Ende jedes offenen Steps.
+        val cuts = (listOf(s.stepsFromMs) + FocusClock.stepEnds(subtasks, s.stepsFromMs).map { it.second })
+            .map { (it / SECOND_MS).toInt() }
+            .filter { it in 1 until planned }
+            .distinct()
+            .sorted()
+        val segments = (listOf(0) + cuts + planned).zipWithNext { a, b -> b - a }
         val elapsed = (FocusClock.elapsedMs(s, nowMs) / SECOND_MS).toInt().coerceIn(0, planned)
-        return Track(segments, points, elapsed)
+        return Track(segments, cuts, elapsed)
     }
 }
