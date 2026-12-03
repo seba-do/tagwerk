@@ -27,6 +27,7 @@
     <string name="size_short">15 bis 30 Minuten</string>
     <string name="size_medium">30 bis 60 Minuten</string>
     <string name="size_long">Über eine Stunde</string>
+    <string name="size_none">Ohne Dauer</string>
     <string name="sort_manual">Manuelle Reihenfolge</string>
     <string name="sort_alphabetical">Alphabetisch</string>
     <string name="sort_duration">Dauer</string>
@@ -52,6 +53,7 @@
     <string name="reminder_before_one">Startet in 1 Minute, um %1$s.</string>
     <string name="reminder_before">Startet in %1$d Minuten, um %2$s.</string>
     <string name="reminder_start">Geht jetzt los. Geplant bis %1$s.</string>
+    <string name="reminder_start_open">Geht jetzt los.</string>
     <string name="event_all_day">Ganztägig</string>
     <string name="event_from">Ab %1$s</string>
     <string name="event_until">Bis %1$s</string>
@@ -122,6 +124,7 @@
     <string name="duration_minutes">%1$dmin</string>
     <string name="duration_hours">%1$dstd</string>
     <string name="duration_hours_minutes">%1$dstd %2$dmin</string>
+    <string name="duration_none">Keine Dauer</string>
     <string name="cd_new_in">Neu in %1$s</string>
     <string name="cd_calendar_event">Kalendertermin</string>
     <string name="cd_hide_steps">Schritte ausblenden</string>
@@ -165,6 +168,7 @@
     <string name="focus_pick_title">Such dir eine Sache aus</string>
     <string name="focus_pick_subtitle">Der Rest kann warten.</string>
     <string name="focus_quick_minutes">%1$d Min</string>
+    <string name="focus_ask_title">Wie lange willst du fokussieren?</string>
     <string name="focus_from_today">Aus dem heutigen Plan</string>
     <string name="notice_finished">Geschafft: %1$s</string>
     <string name="focus_paused">Pausiert</string>
@@ -246,6 +250,7 @@
     <string name="duration_chip_minutes">%1$dM</string>
     <string name="duration_chip_hours">%1$dStd</string>
     <string name="duration_chip_hours_minutes">%1$dStd %2$dM</string>
+    <string name="duration_chip_none">Dauer</string>
     <string name="example_0">Was möchtest du tun?</string>
     <string name="example_1">Wäsche aufhängen</string>
     <string name="example_2">Zahnarzt anrufen</string>

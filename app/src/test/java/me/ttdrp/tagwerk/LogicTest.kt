@@ -120,7 +120,7 @@ class LogicTest {
         assertEquals(480, parsed[0].minutes)
         assertEquals(listOf("Belege suchen"), parsed[0].subtasks)
         assertEquals(Kind.PLAN, parsed[1].kind)
-        assertEquals(30, parsed[1].minutes)
+        assertNull(parsed[1].minutes)
     }
 
     @Test

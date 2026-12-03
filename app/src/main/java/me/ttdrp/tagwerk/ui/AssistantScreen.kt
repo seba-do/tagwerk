@@ -258,7 +258,7 @@ private fun ChatBubble(entry: ChatEntry, vm: AppViewModel) {
                             Column(Modifier.padding(start = 9.dp)) {
                                 Text(p.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 Text(
-                                    "${formatMinutes(p.minutes)} · $where",
+                                    listOfNotNull(p.minutes?.let(::formatMinutes), where).joinToString(" · "),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

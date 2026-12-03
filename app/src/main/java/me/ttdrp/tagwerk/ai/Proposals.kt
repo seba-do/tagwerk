@@ -14,7 +14,7 @@ data class ProposedTask(
     val title: String,
     val kind: Kind,
     val daypart: Daypart,
-    val minutes: Int,
+    val minutes: Int?,
     val subtasks: List<String>,
     val date: LocalDate? = null,
 )
@@ -37,7 +37,7 @@ object Proposals {
                     "evening" -> Daypart.EVENING
                     else -> Daypart.ANYTIME
                 },
-                minutes = (task["minutes"] as? Number)?.toInt()?.coerceIn(1, 480) ?: 30,
+                minutes = (task["minutes"] as? Number)?.toInt()?.coerceIn(1, 480),
                 subtasks = (task["subtasks"] as? List<*>).orEmpty()
                     .mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) },
                 date = (task["date"] as? String)?.let(::parseDate),

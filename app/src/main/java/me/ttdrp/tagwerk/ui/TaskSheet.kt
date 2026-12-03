@@ -144,8 +144,6 @@ fun TaskSheet(
     var startMinute by remember { mutableStateOf(original.startMinute) }
     var epochDay by remember { mutableStateOf(original.epochDay ?: LocalDate.now().toEpochDay()) }
     var minutes by remember { mutableStateOf(original.minutes) }
-    // Bei einer neuen Aufgabe ist die Vorauswahl keine Planung, also auch keine Vorgabe fürs Zerlegen.
-    var durationChosen by remember { mutableStateOf(!isNew) }
     var notes by remember { mutableStateOf(original.notes) }
     var full by remember { mutableStateOf(!isNew) }
     var titleMissing by remember { mutableStateOf(false) }
@@ -199,7 +197,7 @@ fun TaskSheet(
     val breakDown = {
         if (title.isNotBlank() && !busy) {
             val alreadyTimed = steps.sumOf { it.minutes ?: 0 }
-            val target = (minutes - alreadyTimed).takeIf { durationChosen && it > 0 }
+            val target = minutes?.let { it - alreadyTimed }?.takeIf { it > 0 }
             vm.breakDown(title, target) { items ->
                 items.forEach { steps += Subtask(title = it.title, minutes = it.minutes) }
             }
@@ -229,7 +227,6 @@ fun TaskSheet(
             emojiTouched = true
             color = applied.color
             minutes = applied.minutes
-            durationChosen = true
             daypart = applied.daypart
             startMinute = null
             steps.clear()
@@ -251,10 +248,7 @@ fun TaskSheet(
                 lists = state.lists.map { list -> list.name to { listId = list.id } },
                 onDaypart = pickDaypart,
                 onStartMinute = { startMinute = it },
-                onMinutes = {
-                    minutes = it
-                    durationChosen = true
-                },
+                onMinutes = { minutes = it },
                 repeat = repeat,
                 repeatOptions = repeatOptions({ repeat = it }, { askCustomRepeat = true }),
                 onSave = save,
@@ -287,10 +281,7 @@ fun TaskSheet(
                 epochDay = epochDay,
                 onEpochDay = { epochDay = it },
                 minutes = minutes,
-                onMinutes = {
-                    minutes = it
-                    durationChosen = true
-                },
+                onMinutes = { minutes = it },
                 repeat = repeat,
                 repeatOptions = repeatOptions({ repeat = it }, { askCustomRepeat = true }),
                 onRepeatUntil = { until -> repeat = repeat?.copy(untilEpochDay = until) },
@@ -426,12 +417,12 @@ private fun QuickAdd(
     kind: Kind,
     daypart: Daypart,
     startMinute: Int?,
-    minutes: Int,
+    minutes: Int?,
     listName: String?,
     lists: List<Pair<String, () -> Unit>>,
     onDaypart: (Daypart) -> Unit,
     onStartMinute: (Int) -> Unit,
-    onMinutes: (Int) -> Unit,
+    onMinutes: (Int?) -> Unit,
     repeat: Repeat?,
     repeatOptions: List<Pair<String, () -> Unit>>,
     onSave: () -> Unit,
@@ -510,8 +501,10 @@ private fun QuickAdd(
                 MenuChip(label = listName ?: str(R.string.place_list), icon = Icons.Outlined.Checklist, options = lists)
             }
             MenuChip(
-                label = durationLabel(minutes),
-                options = DURATIONS.map { value -> formatMinutes(value) to { onMinutes(value) } },
+                label = minutes?.let(::durationLabel) ?: str(R.string.duration_chip_none),
+                icon = Icons.Outlined.Schedule.takeIf { minutes == null },
+                options = listOf<Pair<String, () -> Unit>>(str(R.string.duration_none) to { onMinutes(null) }) +
+                    DURATIONS.map { value -> formatMinutes(value) to { onMinutes(value) } },
             )
             if (kind == Kind.PLAN) {
                 MenuChip(label = repeat?.label ?: NO_REPEAT, icon = Icons.Outlined.Repeat, options = repeatOptions)
@@ -557,8 +550,8 @@ private fun FullForm(
     onStartMinute: (Int) -> Unit,
     epochDay: Long,
     onEpochDay: (Long) -> Unit,
-    minutes: Int,
-    onMinutes: (Int) -> Unit,
+    minutes: Int?,
+    onMinutes: (Int?) -> Unit,
     repeat: Repeat?,
     repeatOptions: List<Pair<String, () -> Unit>>,
     onRepeatUntil: (Long?) -> Unit,
@@ -1026,10 +1019,10 @@ private fun FormDropdown(
 /** Mit Timern pro Schritt ergibt sich die Dauer aus der Summe und ist nur noch Anzeige. */
 @Composable
 private fun DurationField(
-    minutes: Int,
+    minutes: Int?,
     steps: List<Subtask>,
     timers: Boolean,
-    onMinutes: (Int) -> Unit,
+    onMinutes: (Int?) -> Unit,
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -1037,12 +1030,21 @@ private fun DurationField(
         if (timers) {
             FieldText(steps.sumOf { it.minutes ?: 0 }.toString(), enabled = false)
         } else {
-            var text by remember(minutes) { mutableStateOf(minutes.toString()) }
+            var text by remember(minutes) { mutableStateOf(minutes?.toString().orEmpty()) }
             BasicTextField(
                 value = text,
                 onValueChange = { input ->
                     text = input.filter(Char::isDigit).take(3)
-                    text.toIntOrNull()?.takeIf { it > 0 }?.let(onMinutes)
+                    // Leeres Feld (oder 0) heißt: keine Dauer.
+                    onMinutes(text.toIntOrNull()?.takeIf { it > 0 })
+                },
+                decorationBox = { field ->
+                    Box {
+                        if (text.isEmpty()) {
+                            Text(str(R.string.duration_none), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                        }
+                        field()
+                    }
                 },
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),

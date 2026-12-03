@@ -334,7 +334,7 @@ fun TodoScreen(
                                         tint = EmojiGuess.tintFor(idea.title),
                                         kind = Kind.TODO,
                                         listId = list?.id,
-                                        minutes = idea.minutes ?: 30,
+                                        minutes = idea.minutes,
                                     ),
                                 )
                                 suggestions = suggestions - idea

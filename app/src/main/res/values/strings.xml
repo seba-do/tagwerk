@@ -27,6 +27,7 @@
     <string name="size_short">15 to 30 minutes</string>
     <string name="size_medium">30 to 60 minutes</string>
     <string name="size_long">Over an hour</string>
+    <string name="size_none">No duration</string>
     <string name="sort_manual">Manual order</string>
     <string name="sort_alphabetical">Alphabetical</string>
     <string name="sort_duration">Duration</string>
@@ -52,6 +53,7 @@
     <string name="reminder_before_one">Starts in 1 minute, at %1$s.</string>
     <string name="reminder_before">Starts in %1$d minutes, at %2$s.</string>
     <string name="reminder_start">Starting now. Planned until %1$s.</string>
+    <string name="reminder_start_open">Starting now.</string>
     <string name="event_all_day">All day</string>
     <string name="event_from">From %1$s</string>
     <string name="event_until">Until %1$s</string>
@@ -122,6 +124,7 @@
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours">%1$d h</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_none">No duration</string>
     <string name="cd_new_in">New in %1$s</string>
     <string name="cd_calendar_event">Calendar event</string>
     <string name="cd_hide_steps">Hide steps</string>
@@ -165,6 +168,7 @@
     <string name="focus_pick_title">Pick one thing</string>
     <string name="focus_pick_subtitle">The rest can wait.</string>
     <string name="focus_quick_minutes">%1$d min</string>
+    <string name="focus_ask_title">How long do you want to focus?</string>
     <string name="focus_from_today">From today\'s plan</string>
     <string name="notice_finished">Done: %1$s</string>
     <string name="focus_paused">Paused</string>
@@ -246,6 +250,7 @@
     <string name="duration_chip_minutes">%1$dm</string>
     <string name="duration_chip_hours">%1$dh</string>
     <string name="duration_chip_hours_minutes">%1$dh %2$dm</string>
+    <string name="duration_chip_none">Duration</string>
     <string name="example_0">What do you want to do?</string>
     <string name="example_1">Hang up the laundry</string>
     <string name="example_2">Call the dentist</string>

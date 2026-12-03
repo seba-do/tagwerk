@@ -17,7 +17,7 @@ object PromptText {
         val todayDay = today.toEpochDay()
         val lines = tasks
             .filter { !it.isDone && (it.kind == Kind.TODO || it.repeat != null || it.seriesId == null || (it.epochDay ?: Long.MIN_VALUE) >= todayDay) }
-            .joinToString("\n") { "- ${it.title} (${it.effectiveMinutes} min, ${placeOf(it, todayDay)})" }
+            .joinToString("\n") { "- ${it.title} (${it.durationMinutes?.let { m -> "$m min, " }.orEmpty()}${placeOf(it, todayDay)})" }
         val weekday = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
         return "Today is $weekday, $today.\nThe user's open tasks:\n${lines.ifEmpty { "(none)" }}"
     }

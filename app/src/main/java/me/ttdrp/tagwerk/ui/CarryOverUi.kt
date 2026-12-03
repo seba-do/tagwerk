@@ -69,7 +69,7 @@ fun CarryRow(
     val stuck = CarryOver.isStuck(task)
     val meta = listOfNotNull(
         task.epochDay?.takeIf { showOrigin }?.let { leftoverFrom(LocalDate.ofEpochDay(it)) },
-        formatMinutes(task.effectiveMinutes),
+        task.durationMinutes?.let(::formatMinutes),
         str(R.string.leftover_stuck, task.carriedCount).takeIf { stuck },
     ).joinToString(" · ")
     Row(

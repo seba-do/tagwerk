@@ -110,6 +110,7 @@ fun AppRoot(vm: AppViewModel) {
     }
 
     val openFocus by vm.openFocus.collectAsStateWithLifecycle()
+    val focusAsk by vm.focusAsk.collectAsStateWithLifecycle()
     LaunchedEffect(openFocus) {
         if (openFocus) {
             tab = Tab.FOCUS
@@ -249,6 +250,17 @@ fun AppRoot(vm: AppViewModel) {
 
         if (showWrapUp) {
             WrapUpSheet(state, vm, onDismiss = { showWrapUp = false }, onOpenInsights = { showInsights = true })
+        }
+
+        focusAsk?.let { task ->
+            FocusLengthDialog(
+                task = task,
+                onPick = { minutes ->
+                    vm.startFocus(task, minutes)
+                    tab = Tab.FOCUS
+                },
+                onDismiss = vm::cancelFocusAsk,
+            )
         }
 
         sheet?.let { request ->

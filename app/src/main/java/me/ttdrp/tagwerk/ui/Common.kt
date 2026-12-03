@@ -254,7 +254,7 @@ fun TaskCard(
                 )
                 val meta = listOfNotNull(
                     task.startMinute?.let(::formatClock),
-                    formatMinutes(task.effectiveMinutes),
+                    task.durationMinutes?.let(::formatMinutes),
                     extraMeta,
                 ).joinToString(" · ")
                 Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f))

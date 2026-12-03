@@ -361,13 +361,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- Fokus ----
 
-    fun startFocus(task: Task) = store.update { s ->
-        // Eine Instanz muss gespeichert sein, damit der Timer sie auch nach einem Neustart wiederfindet.
-        s.copy(
-            tasks = Recurrence.upsert(s.tasks, task),
-            focus = FocusClock.start(task.id, task.effectiveMinutes, System.currentTimeMillis()),
-        )
+    private val _focusAsk = MutableStateFlow<Task?>(null)
+    /** Aufgabe ohne Dauer, für die die UI erst nach der Fokus-Länge fragt. */
+    val focusAsk: StateFlow<Task?> = _focusAsk
+
+    /** Ohne Dauer startet nichts: [focusAsk] fragt die Länge ab, die Aufgabe selbst bleibt ohne Dauer. */
+    fun startFocus(task: Task, minutes: Int? = task.durationMinutes) {
+        if (minutes == null) {
+            _focusAsk.value = task
+            return
+        }
+        _focusAsk.value = null
+        store.update { s ->
+            // Eine Instanz muss gespeichert sein, damit der Timer sie auch nach einem Neustart wiederfindet.
+            s.copy(
+                tasks = Recurrence.upsert(s.tasks, task),
+                focus = FocusClock.start(task.id, minutes, System.currentTimeMillis()),
+            )
+        }
     }
+
+    fun cancelFocusAsk() { _focusAsk.value = null }
 
     fun startQuickFocus(minutes: Int) {
         val task = Task(
