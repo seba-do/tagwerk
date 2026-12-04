@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import me.ttdrp.tagwerk.MainActivity
 import me.ttdrp.tagwerk.R
 import me.ttdrp.tagwerk.model.AppState
@@ -17,8 +18,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Die abendliche Meldung zum Tagesabschluss. Sie muss nicht minutengenau kommen,
- * daher ein ungenauer Alarm: Das schont den Akku und braucht keine Sonderrechte.
+ * Die abendliche Meldung zum Tagesabschluss. Exakter Alarm: Ein ungenauer Alarm darf ab Android 12
+ * bis zu einer Stunde später kommen, in Doze noch später, und kippt damit leicht in den nächsten Tag.
  */
 class WrapUpScheduler(private val context: Context) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
@@ -42,8 +43,15 @@ class WrapUpScheduler(private val context: Context) {
     fun scheduleNext(nowMs: Long) {
         val pending = alarmIntent()
         val next = WrapUp.nextAtMs(settings(), ZoneId.systemDefault(), nowMs)
-        if (next == null) alarms.cancel(pending) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
+        when {
+            next == null -> alarms.cancel(pending)
+            canScheduleExact() -> alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
+            // Exakte Alarme können in den Systemeinstellungen entzogen sein: lieber ungenau als gar nicht.
+            else -> alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
+        }
     }
+
+    private fun canScheduleExact() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
     /** Zeigt die Meldung nur, wenn heute noch etwas offen ist. */
     fun showIfWorthIt(state: AppState, today: LocalDate) {
