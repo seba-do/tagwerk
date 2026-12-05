@@ -365,7 +365,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // Eine Instanz muss gespeichert sein, damit der Timer sie auch nach einem Neustart wiederfindet.
         s.copy(
             tasks = Recurrence.upsert(s.tasks, task),
-            focus = FocusClock.start(task.id, task.effectiveMinutes, System.currentTimeMillis()),
+            focus = FocusClock.start(task.id, task.openMinutes, System.currentTimeMillis()),
         )
     }
 

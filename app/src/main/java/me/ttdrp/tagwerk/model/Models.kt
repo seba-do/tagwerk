@@ -81,6 +81,10 @@ data class Task(
     /** Timed steps determine the duration, otherwise the task's own value applies. */
     val effectiveMinutes: Int
         get() = subtasks.sumOf { it.minutes ?: 0 }.takeIf { it > 0 } ?: minutes
+
+    /** Für den Fokus zählen nur Steps, die noch offen sind. Ist keiner mit Dauer mehr offen, gilt der Wert der Aufgabe. */
+    val openMinutes: Int
+        get() = subtasks.filterNot { it.done }.sumOf { it.minutes ?: 0 }.takeIf { it > 0 } ?: minutes
 }
 
 @Serializable
@@ -93,6 +97,8 @@ data class FocusSession(
     val plannedMs: Long,
     val pausedAtMs: Long? = null,
     val pausedTotalMs: Long = 0,
+    /** Ab dieser verstrichenen Zeit liegen die offenen Steps hintereinander. Verschiebt sich, wenn Steps im Fokus abgehakt werden. */
+    val stepsFromMs: Long = 0,
 )
 
 /** Ein beendeter Focus: [durationMs] ohne Pausen, [completed] ob er mit "Erledigt" endete statt mit Abbrechen. */

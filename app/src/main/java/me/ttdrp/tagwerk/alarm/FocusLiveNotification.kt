@@ -42,7 +42,7 @@ class FocusLiveNotification(private val context: Context) {
         val paused = session.pausedAtMs != null
         val elapsed = FocusClock.elapsedMs(session, nowMs)
         val timed = task.subtasks.filter { it.minutes != null }
-        val stage = FocusClock.currentStage(task.subtasks, elapsed)
+        val stage = FocusClock.currentStage(task.subtasks, elapsed, session.stepsFromMs)
         val text = when {
             paused -> context.getString(R.string.focus_paused)
             remaining < 0 -> context.getString(R.string.live_overtime)
