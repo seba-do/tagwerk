@@ -67,7 +67,7 @@ object ListWidgetRenderer {
         views.setOnClickPendingIntent(R.id.widget_add, WidgetIntents.newTodo(context, addTo))
         if (wide) {
             val rows = WidgetContent.rows(WidgetContent.byPriority(todos)) { it.label }
-            WidgetRows.fill(context, views, id, rows, WidgetRows.Tap.TOGGLE) { formatMinutes(it.effectiveMinutes) }
+            WidgetRows.fill(context, views, id, rows, WidgetRows.Tap.TOGGLE) { it.durationMinutes?.let(::formatMinutes) }
         } else {
             WidgetRows.fill(context, views, id, todos.map { WidgetContent.Row.Item(it) }, WidgetRows.Tap.OPEN) { null }
         }

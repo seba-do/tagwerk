@@ -31,7 +31,7 @@ class FocusOpenStepsTest {
 
     private fun List<Subtask>.toggled(id: String) = map { if (it.id == id) it.copy(done = !it.done) else it }
 
-    private fun start(steps: List<Subtask>) = FocusClock.start("t", Task(title = "x", subtasks = steps).openMinutes, 0)
+    private fun start(steps: List<Subtask>) = FocusClock.start("t", Task(title = "x", subtasks = steps).openMinutes!!, 0)
 
     @Test
     fun `Dauer zaehlt nur offene Steps`() {

@@ -29,6 +29,7 @@ size_tiny | Under 15 minutes | Unter 15 Minuten
 size_short | 15 to 30 minutes | 15 bis 30 Minuten
 size_medium | 30 to 60 minutes | 30 bis 60 Minuten
 size_long | Over an hour | Über eine Stunde
+size_none | No duration | Ohne Dauer
 sort_manual | Manual order | Manuelle Reihenfolge
 sort_alphabetical | Alphabetical | Alphabetisch
 sort_duration | Duration | Dauer
@@ -54,6 +55,7 @@ alarm_next_step | Up next: %1$s | Weiter mit: %1$s
 reminder_before_one | Starts in 1 minute, at %1$s. | Startet in 1 Minute, um %1$s.
 reminder_before | Starts in %1$d minutes, at %2$s. | Startet in %1$d Minuten, um %2$s.
 reminder_start | Starting now. Planned until %1$s. | Geht jetzt los. Geplant bis %1$s.
+reminder_start_open | Starting now. | Geht jetzt los.
 event_all_day | All day | Ganztägig
 event_from | From %1$s | Ab %1$s
 event_until | Until %1$s | Bis %1$s
@@ -147,6 +149,7 @@ seed_basement | Tidy up the basement | Keller aufräumen
 duration_minutes | %1$d min | %1$dmin
 duration_hours | %1$d h | %1$dstd
 duration_hours_minutes | %1$d h %2$d min | %1$dstd %2$dmin
+duration_none | No duration | Keine Dauer
 cd_new_in | New in %1$s | Neu in %1$s
 cd_calendar_event | Calendar event | Kalendertermin
 cd_hide_steps | Hide steps | Schritte ausblenden
@@ -194,6 +197,7 @@ no_calendar_app | No calendar app found | Keine Kalender-App gefunden
 focus_pick_title | Pick one thing | Such dir eine Sache aus
 focus_pick_subtitle | The rest can wait. | Der Rest kann warten.
 focus_quick_minutes | %1$d min | %1$d Min
+focus_ask_title | How long do you want to focus? | Wie lange willst du fokussieren?
 focus_from_today | From today's plan | Aus dem heutigen Plan
 notice_finished | Done: %1$s | Geschafft: %1$s
 focus_paused | Paused | Pausiert
@@ -279,6 +283,7 @@ cd_duration_minutes | Duration in minutes | Dauer in Minuten
 duration_chip_minutes | %1$dm | %1$dM
 duration_chip_hours | %1$dh | %1$dStd
 duration_chip_hours_minutes | %1$dh %2$dm | %1$dStd %2$dM
+duration_chip_none | Duration | Dauer
 example_0 | What do you want to do? | Was möchtest du tun?
 example_1 | Hang up the laundry | Wäsche aufhängen
 example_2 | Call the dentist | Zahnarzt anrufen

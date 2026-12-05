@@ -63,7 +63,8 @@ data class Task(
     val epochDay: Long? = null,
     val startMinute: Int? = null,
     val daypart: Daypart = Daypart.ANYTIME,
-    val minutes: Int = 30,
+    /** Geplante Dauer, null = keine Dauer gewählt. Alte Daten tragen ihre gespeicherten 30 weiter. */
+    val minutes: Int? = null,
     val priority: Priority = Priority.MEDIUM,
     val quadrant: Quadrant = Quadrant.SCHEDULE,
     val subtasks: List<Subtask> = emptyList(),
@@ -78,13 +79,16 @@ data class Task(
 ) {
     val isDone: Boolean get() = doneAtMs != null
 
-    /** Timed steps determine the duration, otherwise the task's own value applies. */
-    val effectiveMinutes: Int
+    /** Timed steps determine the duration, otherwise the task's own value applies. null = no duration. */
+    val durationMinutes: Int?
         get() = subtasks.sumOf { it.minutes ?: 0 }.takeIf { it > 0 } ?: minutes
 
-    /** Für den Fokus zählen nur Steps, die noch offen sind. Ist keiner mit Dauer mehr offen, gilt der Wert der Aufgabe. */
-    val openMinutes: Int
+    /** Für den Fokus zählen nur Steps, die noch offen sind. Ist keiner mit Dauer mehr offen, gilt der Wert der Aufgabe (ggf. null). */
+    val openMinutes: Int?
         get() = subtasks.filterNot { it.done }.sumOf { it.minutes ?: 0 }.takeIf { it > 0 } ?: minutes
+
+    /** For sums (week load, wrap-up): a task without duration counts as 0. */
+    val effectiveMinutes: Int get() = durationMinutes ?: 0
 }
 
 @Serializable
@@ -128,7 +132,7 @@ data class TaskTemplate(
     val emoji: String = "✅",
     val tint: Int = 0,
     val color: Int? = null,
-    val minutes: Int = 30,
+    val minutes: Int? = null,
     val daypart: Daypart = Daypart.ANYTIME,
     val steps: List<Subtask> = emptyList(),
 )

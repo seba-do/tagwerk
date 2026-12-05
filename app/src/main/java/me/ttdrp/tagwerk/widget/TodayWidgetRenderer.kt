@@ -185,7 +185,8 @@ object TodayWidgetRenderer {
     }
 
     private fun meta(task: Task): String =
-        (task.startMinute?.let(::formatClock) ?: task.daypart.label) + " · " + formatMinutes(task.effectiveMinutes)
+        listOfNotNull(task.startMinute?.let(::formatClock) ?: task.daypart.label, task.durationMinutes?.let(::formatMinutes))
+            .joinToString(" · ")
 
     private fun showSteps(context: Context, views: RemoteViews, task: Task) {
         views.setViewVisibility(R.id.widget_steps, View.VISIBLE)

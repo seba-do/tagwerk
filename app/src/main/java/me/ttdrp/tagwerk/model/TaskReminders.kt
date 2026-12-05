@@ -63,8 +63,9 @@ object TaskReminders {
                 AlarmText(title, text)
             }
             ReminderKind.START -> {
-                val end = start + task.effectiveMinutes * MINUTE_MS
-                AlarmText(title, str(R.string.reminder_start, clock(end, zone)))
+                // Ohne Dauer gibt es kein geplantes Ende.
+                val text = task.durationMinutes?.let { str(R.string.reminder_start, clock(start + it * MINUTE_MS, zone)) }
+                AlarmText(title, text ?: str(R.string.reminder_start_open))
             }
         }
     }

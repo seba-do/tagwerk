@@ -87,7 +87,7 @@ class CarryOverTest {
 
     @Test
     fun `Zusammenfassung zaehlt Erledigtes samt Minuten`() {
-        val tasks = listOf(plan("a", 0, done = true), plan("b", 0), plan("c", 0, done = true).copy(minutes = 15))
+        val tasks = listOf(plan("a", 0, done = true).copy(minutes = 30), plan("b", 0), plan("c", 0, done = true).copy(minutes = 15))
         val summary = CarryOver.summary(tasks, today)
         assertEquals(2, summary.doneCount)
         assertEquals(45, summary.doneMinutes)

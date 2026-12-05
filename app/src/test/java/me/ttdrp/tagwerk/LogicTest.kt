@@ -76,7 +76,7 @@ class LogicTest {
         Grouping.entries.forEach { grouping ->
             assertEquals(2, groupTasks(tasks, grouping).sumOf { it.tasks.size })
         }
-        val bySize = groupTasks(tasks, Grouping.SIZE)
+        val bySize = groupTasks(tasks, Grouping.SIZE).filter { it.tasks.isNotEmpty() }
         assertEquals("kurz", bySize.first().tasks.single().title)
         assertEquals("lang", bySize.last().tasks.single().title)
     }
@@ -120,7 +120,7 @@ class LogicTest {
         assertEquals(480, parsed[0].minutes)
         assertEquals(listOf("Belege suchen"), parsed[0].subtasks)
         assertEquals(Kind.PLAN, parsed[1].kind)
-        assertEquals(30, parsed[1].minutes)
+        assertNull(parsed[1].minutes)
     }
 
     @Test
@@ -211,10 +211,10 @@ class LogicTest {
         )
         assertTrue(text.contains("Friday"))
         assertTrue(text.contains("2026-11-06"))
-        assertTrue(text.contains("Heute (30 min, planned for today)"))
-        assertTrue(text.contains("Spaeter (30 min, planned for 2026-11-08)"))
-        assertTrue(text.contains("Liste (30 min, on the list)"))
-        assertTrue(text.contains("Gestern (30 min, left over from 2026-11-05, still open)"))
+        assertTrue(text.contains("Heute (planned for today)"))
+        assertTrue(text.contains("Spaeter (planned for 2026-11-08)"))
+        assertTrue(text.contains("Liste (on the list)"))
+        assertTrue(text.contains("Gestern (left over from 2026-11-05, still open)"))
     }
 
     @Test

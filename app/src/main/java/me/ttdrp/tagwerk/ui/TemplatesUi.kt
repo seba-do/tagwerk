@@ -54,7 +54,7 @@ import java.time.LocalDate
 @Composable
 fun TemplateRow(template: TaskTemplate, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val meta = listOfNotNull(
-        formatMinutes(template.steps.sumOf { it.minutes ?: 0 }.takeIf { it > 0 } ?: template.minutes),
+        (template.steps.sumOf { it.minutes ?: 0 }.takeIf { it > 0 } ?: template.minutes)?.let(::formatMinutes),
         str(R.string.template_steps, template.steps.size).takeIf { template.steps.isNotEmpty() },
         template.daypart.label,
     ).joinToString(" · ")

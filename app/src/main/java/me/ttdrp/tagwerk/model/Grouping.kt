@@ -22,12 +22,14 @@ enum class SizeBucket(@StringRes private val labelRes: Int) {
     SHORT(R.string.size_short),
     MEDIUM(R.string.size_medium),
     LONG(R.string.size_long),
+    UNSIZED(R.string.size_none),
     ;
 
     val label: String get() = str(labelRes)
 
     companion object {
-        fun of(minutes: Int) = when {
+        fun of(minutes: Int?) = when {
+            minutes == null -> UNSIZED
             minutes < 15 -> TINY
             minutes <= 30 -> SHORT
             minutes <= 60 -> MEDIUM
@@ -49,7 +51,7 @@ enum class ListSort(@StringRes private val labelRes: Int) {
 fun sortTasks(tasks: List<Task>, sort: ListSort): List<Task> = when (sort) {
     ListSort.MANUAL -> tasks
     ListSort.ALPHABETICAL -> tasks.sortedWith(compareBy(Collator.getInstance(Locale.getDefault())) { it.title })
-    ListSort.DURATION -> tasks.sortedBy { it.effectiveMinutes }
+    ListSort.DURATION -> tasks.sortedWith(compareBy(nullsLast()) { it.durationMinutes })
 }
 
 data class Section(val title: String, val tasks: List<Task>)
@@ -60,7 +62,7 @@ fun groupTasks(tasks: List<Task>, grouping: Grouping): List<Section> = when (gro
     Grouping.PRIORITY -> Priority.entries.map { p -> Section(p.label, tasks.filter { it.priority == p }) }
     Grouping.QUADRANT -> Quadrant.entries.map { q -> Section(q.label, tasks.filter { it.quadrant == q }) }
     Grouping.SIZE -> SizeBucket.entries.map { b ->
-        Section(b.label, tasks.filter { SizeBucket.of(it.effectiveMinutes) == b })
+        Section(b.label, tasks.filter { SizeBucket.of(it.durationMinutes) == b })
     }
 }
 
