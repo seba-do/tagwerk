@@ -18,7 +18,20 @@ data class CalendarEvent(
     val allDay: Boolean,
     val color: Int,
     val calendarName: String,
-)
+    /** iCal-UID (`UID_2445`), bei einer Exception notfalls die des Serien-Termins. */
+    val uid: String? = null,
+    val isRecurring: Boolean = false,
+    /** Bei einem einzeln geänderten Termin einer Serie: ID des Serien-Termins. */
+    val originalId: Long? = null,
+    /** Bei einem einzeln geänderten Termin einer Serie: dessen ursprünglicher Beginn. */
+    val originalInstanceTime: Long? = null,
+) {
+    /** Schlüssel für die Checkliste zum Termin, siehe [EventPrepLogic.key]. */
+    val prepKey: String
+        get() = EventPrepLogic.key(uid, eventId, originalId, isRecurring, originalInstanceTime, beginMs)
+
+    val prepSeen: EventPrepLogic.Seen get() = EventPrepLogic.Seen(title, beginMs, endMs)
+}
 
 object CalendarEvents {
     /**
