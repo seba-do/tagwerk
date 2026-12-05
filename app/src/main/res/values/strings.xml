@@ -420,4 +420,18 @@
     <string name="action_stop_sound">Stop</string>
     <string name="channel_focus_sound">Focus sound</string>
     <string name="channel_focus_sound_description">Keeps the background sound playing while the screen is off</string>
+    <!-- Checklists for calendar events -->
+    <string name="prep_title">Checklist</string>
+    <string name="prep_progress">%1$d of %2$d done</string>
+    <string name="prep_empty">Nothing on the list yet. What do you need for this?</string>
+    <string name="prep_add_placeholder">Add an item</string>
+    <string name="cd_prep_add">Add item</string>
+    <string name="cd_prep_remove">Remove item</string>
+    <string name="prep_copy_previous">Copy from last time</string>
+    <string name="prep_open_calendar">Open in calendar</string>
+    <string name="prep_archived">This event is over. The list is kept for %1$d days.</string>
+    <string name="prep_orphan_title">Event cancelled: %1$s</string>
+    <string name="prep_orphan_open">%1$d open</string>
+    <string name="prep_orphan_to_todo">Make it a to-do</string>
+    <string name="prep_orphan_drop">Discard</string>
 </resources>

@@ -75,6 +75,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import me.ttdrp.tagwerk.model.CalendarEvent
+import me.ttdrp.tagwerk.model.EventPrep
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import me.ttdrp.tagwerk.model.EmojiGuess
 import me.ttdrp.tagwerk.model.Subtask
 import me.ttdrp.tagwerk.model.Task
@@ -267,7 +270,7 @@ fun TaskCard(
 
 /** Termin aus dem Kalender: Sieht aus wie eine Aufgabe, lässt sich aber weder abhaken noch verschieben. */
 @Composable
-fun EventCard(event: CalendarEvent, timeLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun EventCard(event: CalendarEvent, timeLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier, prep: EventPrep? = null) {
     val badge = Color(event.color or 0xFF000000.toInt())
     Row(
         modifier
@@ -296,6 +299,27 @@ fun EventCard(event: CalendarEvent, timeLabel: String, onClick: () -> Unit, modi
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
             )
         }
+        if (prep != null && prep.items.isNotEmpty()) PrepProgress(prep)
+    }
+}
+
+/** Kleiner Fortschritt der Checkliste zum Termin, etwa "2/4". Alles erledigt färbt ihn ein. */
+@Composable
+private fun PrepProgress(prep: EventPrep) {
+    val complete = prep.doneCount == prep.items.size
+    val colors = MaterialTheme.colorScheme
+    val content = if (complete) colors.onPrimary else colors.onSurfaceVariant
+    Row(
+        Modifier
+            .clip(CircleShape)
+            .background(if (complete) colors.primary else colors.surfaceContainer)
+            .padding(horizontal = 9.dp, vertical = 4.dp)
+            .clearAndSetSemantics { contentDescription = str(R.string.prep_progress, prep.doneCount, prep.items.size) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Checklist, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+        Text("${prep.doneCount}/${prep.items.size}", style = MaterialTheme.typography.labelMedium, color = content)
     }
 }
 

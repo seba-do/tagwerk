@@ -82,6 +82,7 @@ import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.CalendarEvent
 import me.ttdrp.tagwerk.model.CalendarEvents
 import me.ttdrp.tagwerk.model.CarryOver
+import me.ttdrp.tagwerk.model.EventPrepLogic
 import me.ttdrp.tagwerk.model.DayEntry
 import me.ttdrp.tagwerk.model.EventEntry
 import me.ttdrp.tagwerk.model.TaskEntry
@@ -122,6 +123,7 @@ fun PlanScreen(
     var showDone by rememberSaveable { mutableStateOf(false) }
     var leftoversOpen by rememberSaveable { mutableStateOf(true) }
     var carryFor by remember { mutableStateOf<Task?>(null) }
+    var prepFor by remember { mutableStateOf<CalendarEvent?>(null) }
     var weekMode by rememberSaveable { mutableStateOf(false) }
     var moveAsk by remember { mutableStateOf<WeekPlan.Move.AskScope?>(null) }
     val collapsed = rememberCollapsedSections()
@@ -132,6 +134,7 @@ fun PlanScreen(
     val done = dayTasks.filter { it.isDone }
     // Liegengebliebenes zeigt nur der heutige Tag: Dort wird darüber entschieden.
     val leftovers = if (day == today) CarryOver.leftovers(state.tasks, today) else emptyList()
+    val orphans = if (day == today) EventPrepLogic.orphans(state.eventPreps) else emptyList()
     val feedback = LocalFeedback.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -313,10 +316,11 @@ fun PlanScreen(
                 state = listState,
                 contentPadding = PaddingValues(top = 8.dp, bottom = navClearance()),
             ) {
-                if (leftovers.isNotEmpty()) {
+                if (leftovers.isNotEmpty() || orphans.isNotEmpty()) {
                     item(key = "leftovers") {
                         LeftoverStack(
                             leftovers = leftovers,
+                            orphans = orphans,
                             expanded = leftoversOpen,
                             onToggle = { leftoversOpen = !leftoversOpen },
                             vm = vm,
@@ -358,8 +362,9 @@ fun PlanScreen(
                             is EventEntry -> EventCard(
                                 event = entry.event,
                                 timeLabel = CalendarEvents.timeLabel(entry.event, day, zone),
-                                onClick = { openEvent(context, entry.event) { vm.notify(it) } },
+                                onClick = { prepFor = entry.event },
                                 modifier = Modifier.animateItem(),
+                                prep = state.eventPreps.firstOrNull { it.key == entry.event.prepKey },
                             )
                             is TaskEntry -> TaskCard(
                                 task = entry.task,
@@ -424,6 +429,17 @@ fun PlanScreen(
     }
 
     carryFor?.let { task -> CarryActions(task, vm, onDismiss = { carryFor = null }) }
+
+    prepFor?.let { event ->
+        EventPrepSheet(
+            event = event,
+            timeLabel = CalendarEvents.timeLabel(event, day, zone),
+            state = state,
+            vm = vm,
+            onOpenCalendar = { openEvent(context, event) { vm.notify(it) } },
+            onDismiss = { prepFor = null },
+        )
+    }
 
     menuFor?.let { task ->
         TaskMenu(

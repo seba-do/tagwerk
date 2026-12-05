@@ -36,6 +36,8 @@ import me.ttdrp.tagwerk.model.CarryOver
 import me.ttdrp.tagwerk.model.DayLog
 import me.ttdrp.tagwerk.model.DayLogs
 import me.ttdrp.tagwerk.model.DeviceCalendarInfo
+import me.ttdrp.tagwerk.model.EventPrep
+import me.ttdrp.tagwerk.model.EventPrepLogic
 import me.ttdrp.tagwerk.model.Grouping
 import me.ttdrp.tagwerk.model.applyGroup
 import me.ttdrp.tagwerk.model.EmojiGuess
@@ -209,6 +211,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (_wrapUpSettings.value.autoCarry) carryAutomatically()
         val pruned = Insights.prune(state.value, LocalDate.now(), ZoneId.systemDefault())
         if (pruned !== state.value) store.update { Insights.prune(it, LocalDate.now(), ZoneId.systemDefault()) }
+        reconcileEventPreps()
     }
 
     private fun carryAutomatically() {
@@ -407,6 +410,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val calendars = if (permitted && connected) withContext(Dispatchers.IO) { deviceCalendar.calendars() } else emptyList()
         _calendarUi.value = CalendarUi(connected, permitted, calendars, hiddenCalendars())
         _calendarVersion.value += 1
+        reconcileEventPreps()
         if (permitted && calendarChanges == null) {
             calendarChanges = viewModelScope.launch { deviceCalendar.changes().conflate().collect { refreshCalendars() } }
         }
@@ -434,6 +438,47 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (!ui.connected || !ui.permitted) return emptyList()
         return withContext(Dispatchers.IO) { deviceCalendar.events(day, ZoneId.systemDefault(), ui.hidden) }
     }
+
+    // ---- Checklisten zu Terminen ----
+
+    /**
+     * Gleicht die Checklisten mit dem Kalender ab: Verschobenes zieht nach, Vergangenes wird archiviert,
+     * Entfallenes landet im Liegengeblieben-Stapel. Ohne Verbindung oder Berechtigung entfällt nichts.
+     */
+    private fun reconcileEventPreps(): Job = viewModelScope.launch {
+        val preps = state.value.eventPreps
+        if (preps.isEmpty()) return@launch
+        val now = System.currentTimeMillis()
+        val readable = prefs.getBoolean("calendar_connected", false) && deviceCalendar.hasPermission()
+        val seen = EventPrepLogic.window(preps, now)?.takeIf { readable }?.let { range ->
+            withContext(Dispatchers.IO) { deviceCalendar.prepSnapshot(range) }
+        }
+        if (EventPrepLogic.reconcile(state.value.eventPreps, seen, now) == state.value.eventPreps) return@launch
+        store.update { s -> s.copy(eventPreps = EventPrepLogic.reconcile(s.eventPreps, seen, now)) }
+    }
+
+    fun setPrepItems(event: CalendarEvent, items: List<Subtask>) = store.update { s ->
+        s.copy(eventPreps = EventPrepLogic.withItems(s.eventPreps, event.prepKey, event.prepSeen, items))
+    }
+
+    fun copyPreviousPrep(event: CalendarEvent) = store.update { s ->
+        val items = EventPrepLogic.previousItems(s.eventPreps, event.prepKey)
+        if (items.isEmpty()) s else s.copy(eventPreps = EventPrepLogic.withItems(s.eventPreps, event.prepKey, event.prepSeen, items))
+    }
+
+    /** Termin entfällt, die offenen Punkte kommen als To-do auf die erste Liste. */
+    fun prepToTodo(prep: EventPrep) {
+        val list = state.value.lists.firstOrNull()
+        store.update { s ->
+            s.copy(
+                tasks = s.tasks + EventPrepLogic.toTodo(prep, list?.id),
+                eventPreps = s.eventPreps.filterNot { it.key == prep.key },
+            )
+        }
+        list?.let { notify(str(R.string.notice_moved_to_list, prep.title, it.name)) }
+    }
+
+    fun dropPrep(prep: EventPrep) = store.update { s -> s.copy(eventPreps = s.eventPreps.filterNot { it.key == prep.key }) }
 
     private fun hiddenCalendars(): Set<Long> =
         prefs.getStringSet("calendar_hidden", emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.toSet()

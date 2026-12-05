@@ -420,4 +420,18 @@
     <string name="action_stop_sound">Stopp</string>
     <string name="channel_focus_sound">Fokus-Klang</string>
     <string name="channel_focus_sound_description">Lässt den Hintergrundklang bei ausgeschaltetem Bildschirm weiterlaufen</string>
+    <!-- Checklists for calendar events -->
+    <string name="prep_title">Checkliste</string>
+    <string name="prep_progress">%1$d von %2$d erledigt</string>
+    <string name="prep_empty">Noch nichts auf der Liste. Was brauchst du dafür?</string>
+    <string name="prep_add_placeholder">Punkt hinzufügen</string>
+    <string name="cd_prep_add">Punkt hinzufügen</string>
+    <string name="cd_prep_remove">Punkt entfernen</string>
+    <string name="prep_copy_previous">Vom letzten Termin übernehmen</string>
+    <string name="prep_open_calendar">Im Kalender öffnen</string>
+    <string name="prep_archived">Der Termin ist vorbei. Die Liste bleibt noch %1$d Tage.</string>
+    <string name="prep_orphan_title">Termin entfällt: %1$s</string>
+    <string name="prep_orphan_open">%1$d offen</string>
+    <string name="prep_orphan_to_todo">In Todo übernehmen</string>
+    <string name="prep_orphan_drop">Verwerfen</string>
 </resources>

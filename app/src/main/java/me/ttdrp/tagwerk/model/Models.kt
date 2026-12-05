@@ -142,4 +142,5 @@ data class AppState(
     val focusLog: List<FocusRecord> = emptyList(),
     val dayLogs: List<DayLog> = emptyList(),
     val templates: List<TaskTemplate> = emptyList(),
+    val eventPreps: List<EventPrep> = emptyList(),
 )
