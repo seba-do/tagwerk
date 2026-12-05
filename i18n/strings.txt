@@ -1,9 +1,13 @@
 # App and widgets
 app_name | Tagwerk | Tagwerk
-widget_small_label | Tagwerk: Next task | Tagwerk: Nächste Aufgabe
-widget_small_description | Shows today's next task and starts it. | Zeigt die nächste Aufgabe von heute und startet sie.
-widget_wide_label | Tagwerk: Task with steps | Tagwerk: Aufgabe mit Schritten
-widget_wide_description | Shows today's next task and lets you check off its steps. | Zeigt die nächste Aufgabe von heute und lässt dich ihre Schritte abhaken.
+widget_small_label | Tagwerk: Focus | Tagwerk: Fokus
+widget_small_description | Shows the running focus timer or starts today's next task. Wider, it lists the steps to check off. | Zeigt den laufenden Fokus-Timer oder startet die nächste Aufgabe von heute. Breiter gezogen kommen die Schritte zum Abhaken dazu.
+widget_wide_label | Tagwerk: Focus with steps | Tagwerk: Fokus mit Schritten
+widget_wide_description | The focus widget, placed wide: timer or next task together with its steps to check off. | Das Fokus-Widget in breit: Timer oder nächste Aufgabe zusammen mit ihren Schritten zum Abhaken.
+widget_day_label | Tagwerk: Today | Tagwerk: Heute
+widget_day_description | Today's tasks at a glance. Wider, grouped by time of day and ready to check off. | Die Aufgaben von heute auf einen Blick. Breiter gezogen nach Tageszeit gruppiert und zum Abhaken.
+widget_list_label | Tagwerk: List | Tagwerk: Liste
+widget_list_description | The open to-dos of one list. Wider, sorted by priority and ready to check off. | Die offenen To-dos einer Liste. Breiter gezogen nach Priorität sortiert und zum Abhaken.
 
 # Model
 daypart_anytime | Anytime | Jederzeit
@@ -69,6 +73,24 @@ widget_extend | Five more minutes | Fünf Minuten mehr
 widget_check_step | Check off step | Schritt abhaken
 widget_add_step | Add a step | Teilaufgabe hinzufügen
 widget_all_done | All done | Alles geschafft
+widget_add_task | New task | Neue Aufgabe
+widget_check_task | Check off task | Aufgabe abhaken
+widget_day_header_pattern | EEEE d | EEEE d.
+widget_list_header | %1$s (%2$d) | %1$s (%2$d)
+widget_list_empty | Nothing open | Nichts offen
+widget_day_empty | Nothing planned for today | Heute ist nichts geplant
+widget_list_none | To-dos without a list | To-dos ohne Liste
+widget_list_missing | List deleted | Liste gelöscht
+widget_config_title | Which list should the widget show? | Welche Liste soll das Widget zeigen?
+widget_preview_weekday | Monday | Montag
+widget_preview_day_title | Monday 9 | Montag 9.
+widget_preview_task1 | Morning routine | Morgenroutine
+widget_preview_task2 | Deep work | Konzentriert arbeiten
+widget_preview_task3 | Go for a run | Laufen gehen
+widget_preview_list_title | Home (3) | Zuhause (3)
+widget_preview_todo1 | Pay the bill | Rechnung bezahlen
+widget_preview_todo2 | Do the laundry | Wäsche waschen
+widget_preview_todo3 | Tidy the basement | Keller aufräumen
 action_done | Done | Erledigt
 action_resume | Resume | Weiter
 action_pause | Pause | Pause

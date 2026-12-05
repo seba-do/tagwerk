@@ -3,10 +3,14 @@
 <resources>
     <!-- App and widgets -->
     <string name="app_name">Tagwerk</string>
-    <string name="widget_small_label">Tagwerk: Nächste Aufgabe</string>
-    <string name="widget_small_description">Zeigt die nächste Aufgabe von heute und startet sie.</string>
-    <string name="widget_wide_label">Tagwerk: Aufgabe mit Schritten</string>
-    <string name="widget_wide_description">Zeigt die nächste Aufgabe von heute und lässt dich ihre Schritte abhaken.</string>
+    <string name="widget_small_label">Tagwerk: Fokus</string>
+    <string name="widget_small_description">Zeigt den laufenden Fokus-Timer oder startet die nächste Aufgabe von heute. Breiter gezogen kommen die Schritte zum Abhaken dazu.</string>
+    <string name="widget_wide_label">Tagwerk: Fokus mit Schritten</string>
+    <string name="widget_wide_description">Das Fokus-Widget in breit: Timer oder nächste Aufgabe zusammen mit ihren Schritten zum Abhaken.</string>
+    <string name="widget_day_label">Tagwerk: Heute</string>
+    <string name="widget_day_description">Die Aufgaben von heute auf einen Blick. Breiter gezogen nach Tageszeit gruppiert und zum Abhaken.</string>
+    <string name="widget_list_label">Tagwerk: Liste</string>
+    <string name="widget_list_description">Die offenen To-dos einer Liste. Breiter gezogen nach Priorität sortiert und zum Abhaken.</string>
     <!-- Model -->
     <string name="daypart_anytime">Jederzeit</string>
     <string name="daypart_morning">Morgen</string>
@@ -70,6 +74,24 @@
     <string name="widget_check_step">Schritt abhaken</string>
     <string name="widget_add_step">Teilaufgabe hinzufügen</string>
     <string name="widget_all_done">Alles geschafft</string>
+    <string name="widget_add_task">Neue Aufgabe</string>
+    <string name="widget_check_task">Aufgabe abhaken</string>
+    <string name="widget_day_header_pattern">EEEE d.</string>
+    <string name="widget_list_header">%1$s (%2$d)</string>
+    <string name="widget_list_empty">Nichts offen</string>
+    <string name="widget_day_empty">Heute ist nichts geplant</string>
+    <string name="widget_list_none">To-dos ohne Liste</string>
+    <string name="widget_list_missing">Liste gelöscht</string>
+    <string name="widget_config_title">Welche Liste soll das Widget zeigen?</string>
+    <string name="widget_preview_weekday">Montag</string>
+    <string name="widget_preview_day_title">Montag 9.</string>
+    <string name="widget_preview_task1">Morgenroutine</string>
+    <string name="widget_preview_task2">Konzentriert arbeiten</string>
+    <string name="widget_preview_task3">Laufen gehen</string>
+    <string name="widget_preview_list_title">Zuhause (3)</string>
+    <string name="widget_preview_todo1">Rechnung bezahlen</string>
+    <string name="widget_preview_todo2">Wäsche waschen</string>
+    <string name="widget_preview_todo3">Keller aufräumen</string>
     <string name="action_done">Erledigt</string>
     <string name="action_resume">Weiter</string>
     <string name="action_pause">Pause</string>

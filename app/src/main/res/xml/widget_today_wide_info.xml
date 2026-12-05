@@ -4,6 +4,8 @@
     android:initialLayout="@layout/widget_today_wide"
     android:minWidth="290dp"
     android:minHeight="185dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="170dp"
     android:previewLayout="@layout/widget_today_wide"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="2"

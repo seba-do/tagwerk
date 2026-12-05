@@ -54,6 +54,8 @@ import me.ttdrp.tagwerk.model.Repeat
 import me.ttdrp.tagwerk.model.Reorder
 import me.ttdrp.tagwerk.model.Subtask
 import me.ttdrp.tagwerk.model.Task
+import me.ttdrp.tagwerk.model.withDoneToggled
+import me.ttdrp.tagwerk.model.withStepToggled
 import me.ttdrp.tagwerk.model.TaskTemplate
 import me.ttdrp.tagwerk.model.Templates
 import me.ttdrp.tagwerk.model.TodoList
@@ -128,6 +130,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _openTask = MutableStateFlow<String?>(null)
     val openTask: StateFlow<String?> = _openTask
 
+    /** Vorlage für das Formular einer neuen Aufgabe, etwa aus dem "+" eines Widgets. */
+    private val _openNew = MutableStateFlow<Task?>(null)
+    val openNew: StateFlow<Task?> = _openNew
+
     private val deviceCalendar = DeviceCalendar(app)
     private val _calendarUi = MutableStateFlow(CalendarUi())
     val calendarUi: StateFlow<CalendarUi> = _calendarUi
@@ -179,6 +185,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun requestOpenTask(id: String) { _openTask.value = id }
     fun taskOpened() { _openTask.value = null }
+
+    fun requestNew(template: Task) { _openNew.value = template }
+    fun newOpened() { _openNew.value = null }
 
     /** "Fokus starten" aus einer Erinnerung. Die Aufgabe kann inzwischen erledigt oder gelöscht sein. */
     fun startFocusFromReminder(id: String) {
@@ -279,13 +288,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _feedback.value = value
     }
 
-    fun toggleDone(task: Task) = saveTask(
-        task.copy(doneAtMs = if (task.isDone) null else System.currentTimeMillis()),
-    )
+    fun toggleDone(task: Task) = saveTask(task.withDoneToggled(System.currentTimeMillis()))
 
-    fun toggleSubtask(task: Task, sub: Subtask) = saveTask(
-        task.copy(subtasks = task.subtasks.map { if (it.id == sub.id) it.copy(done = !it.done) else it }),
-    )
+    fun toggleSubtask(task: Task, sub: Subtask) = saveTask(task.withStepToggled(sub.id))
 
     fun duplicateTask(task: Task) {
         store.update { s -> s.copy(tasks = Recurrence.duplicate(s.tasks, task)) }

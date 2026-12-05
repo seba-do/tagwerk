@@ -68,6 +68,7 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- Fokus-Widget, klein platziert. Der Name bleibt, damit platzierte Widgets erhalten bleiben. -->
         <receiver
             android:name=".widget.TodayWidgetProvider"
             android:exported="false"
@@ -81,6 +82,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_today_small_info" />
         </receiver>
+        <!-- Dasselbe Fokus-Widget, breit platziert. -->
         <receiver
             android:name=".widget.TodayWidgetWideProvider"
             android:exported="false"
@@ -92,5 +94,41 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_today_wide_info" />
         </receiver>
+        <receiver
+            android:name=".widget.DayWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_day_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_day_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.ListWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_list_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_list_info" />
+        </receiver>
+        <!-- Tipps aller Widgets und der Takt für den neuen Tag. -->
+        <receiver
+            android:name=".widget.WidgetActionReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".widget.ListWidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/widget_list_label"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

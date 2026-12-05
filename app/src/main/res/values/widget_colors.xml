@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget-Farben im hellen App-Schema. Ab Android 12 ersetzt durch Dynamic Color (values-v31). -->
+<resources>
+    <color name="widget_background">#FFFAF5F0</color>
+    <color name="widget_surface">#FFFFFFFF</color>
+    <color name="widget_on_surface">#FF141414</color>
+    <color name="widget_on_surface_variant">#FF6E6A66</color>
+    <color name="widget_accent">#FF7A58E0</color>
+    <color name="widget_on_accent">#FFFFFFFF</color>
+    <color name="widget_outline">#FFE6DFD8</color>
+</resources>
