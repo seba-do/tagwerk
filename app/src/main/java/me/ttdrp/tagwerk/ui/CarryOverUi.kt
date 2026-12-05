@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,12 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,6 +52,7 @@ import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.CarryOver
 import me.ttdrp.tagwerk.model.DayLog
 import me.ttdrp.tagwerk.model.DayLogs
+import me.ttdrp.tagwerk.model.EventPrep
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.str
 import java.time.DayOfWeek
@@ -98,6 +102,7 @@ fun CarryRow(
 @Composable
 fun LeftoverStack(
     leftovers: List<Task>,
+    orphans: List<EventPrep> = emptyList(),
     expanded: Boolean,
     onToggle: () -> Unit,
     vm: AppViewModel,
@@ -114,7 +119,7 @@ fun LeftoverStack(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PillLabel(
-                "${str(R.string.leftover_header)} · ${leftovers.size}",
+                "${str(R.string.leftover_header)} · ${leftovers.size + orphans.size}",
                 expanded = expanded,
                 onClick = onToggle,
             )
@@ -130,6 +135,9 @@ fun LeftoverStack(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp, bottom = 4.dp, start = 4.dp),
             )
+            orphans.forEach { prep ->
+                OrphanRow(prep, onToTodo = { vm.prepToTodo(prep) }, onDrop = { vm.dropPrep(prep) })
+            }
             leftovers.forEach { task ->
                 CarryRow(
                     task = task,
@@ -138,6 +146,38 @@ fun LeftoverStack(
                     onMore = { onMore(task) },
                     showOrigin = true,
                 )
+            }
+        }
+    }
+}
+
+/** Ein Termin mit Checkliste ist aus dem Kalender verschwunden. Was noch offen war, kann ein To-do werden. */
+@Composable
+private fun OrphanRow(prep: EventPrep, onToTodo: () -> Unit, onDrop: () -> Unit) {
+    val open = prep.openItems
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.EventBusy, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(str(R.string.prep_orphan_title, prep.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    listOf(str(R.string.prep_orphan_open, open.size), open.joinToString(", ") { it.title })
+                        .filter { it.isNotBlank() }.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                )
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        ) {
+            PillLabel(str(R.string.prep_orphan_drop), container = MaterialTheme.colorScheme.surfaceVariant, tight = true, onClick = onDrop)
+            if (open.isNotEmpty()) {
+                PillLabel(str(R.string.prep_orphan_to_todo), container = MaterialTheme.colorScheme.surfaceVariant, tight = true, onClick = onToTodo)
             }
         }
     }

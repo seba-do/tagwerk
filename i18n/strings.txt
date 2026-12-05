@@ -437,3 +437,18 @@ sound_playing | Focus sound: %1$s | Fokus-Klang: %1$s
 action_stop_sound | Stop | Stopp
 channel_focus_sound | Focus sound | Fokus-Klang
 channel_focus_sound_description | Keeps the background sound playing while the screen is off | Lässt den Hintergrundklang bei ausgeschaltetem Bildschirm weiterlaufen
+
+# Checklists for calendar events
+prep_title | Checklist | Checkliste
+prep_progress | %1$d of %2$d done | %1$d von %2$d erledigt
+prep_empty | Nothing on the list yet. What do you need for this? | Noch nichts auf der Liste. Was brauchst du dafür?
+prep_add_placeholder | Add an item | Punkt hinzufügen
+cd_prep_add | Add item | Punkt hinzufügen
+cd_prep_remove | Remove item | Punkt entfernen
+prep_copy_previous | Copy from last time | Vom letzten Termin übernehmen
+prep_open_calendar | Open in calendar | Im Kalender öffnen
+prep_archived | This event is over. The list is kept for %1$d days. | Der Termin ist vorbei. Die Liste bleibt noch %1$d Tage.
+prep_orphan_title | Event cancelled: %1$s | Termin entfällt: %1$s
+prep_orphan_open | %1$d open | %1$d offen
+prep_orphan_to_todo | Make it a to-do | In Todo übernehmen
+prep_orphan_drop | Discard | Verwerfen
