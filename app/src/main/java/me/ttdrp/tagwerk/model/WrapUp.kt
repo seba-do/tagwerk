@@ -23,8 +23,14 @@ object WrapUp {
     }
 
     /**
-     * Ohne offene Einträge gibt es nichts abzuschließen, also auch keine Meldung.
-     * Zählt alle Plan-Einträge des Tages, Serien-Termine eingeschlossen: Sonst bleibt ein Tag voller Routinen stumm.
+     * Die Meldung kommt jeden Abend, weil der Abschluss auch fragt, wie der Tag lief.
+     * Was offen ist, entscheidet nur über den Text.
      */
-    fun worthAsking(state: AppState, day: LocalDate): Boolean = CarryOver.summary(state.tasks, day).openCount > 0
+    fun nudge(state: AppState, day: LocalDate): Nudge = when {
+        CarryOver.openOn(state.tasks, day).isNotEmpty() -> Nudge.SORT_OPEN
+        CarryOver.openRoutinesOn(state.tasks, day).isNotEmpty() -> Nudge.ROUTINES_OPEN
+        else -> Nudge.ALL_DONE
+    }
+
+    enum class Nudge { SORT_OPEN, ROUTINES_OPEN, ALL_DONE }
 }

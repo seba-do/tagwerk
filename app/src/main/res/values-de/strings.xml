@@ -364,6 +364,7 @@
     <string name="wrapup_routine_done">Erledigt</string>
     <string name="wrapup_notification_title">Tag abschließen</string>
     <string name="wrapup_notification_text">%1$d erledigt, %2$d noch offen. Wohin damit?</string>
+    <string name="wrapup_notification_text_done">%1$d erledigt. Wie lief dein Tag?</string>
     <string name="wrapup_notification_text_routines">%1$d erledigt. Routinen noch offen: %2$d</string>
     <string name="channel_wrapup">Tagesabschluss</string>
     <string name="channel_wrapup_description">Abends ein kurzer Anstoß, Offenes einzusortieren</string>

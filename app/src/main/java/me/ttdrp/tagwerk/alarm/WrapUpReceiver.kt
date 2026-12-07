@@ -14,7 +14,7 @@ class WrapUpReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         val scheduler = WrapUpScheduler(app)
-        if (intent.action == null) scheduler.showIfWorthIt(Store.shared(app).state.value, LocalDate.now())
+        if (intent.action == null) scheduler.show(Store.shared(app).state.value, LocalDate.now())
         scheduler.scheduleNext(System.currentTimeMillis())
     }
 }
