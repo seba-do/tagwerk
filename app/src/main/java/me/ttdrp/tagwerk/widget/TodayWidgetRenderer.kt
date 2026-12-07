@@ -41,6 +41,18 @@ object TodayWidgetRenderer {
     private const val RING_SIZE_DP = 84f
     private const val RING_STROKE_DP = 10f
 
+    private val VISIBLE_BY_DEFAULT = listOf(R.id.widget_circle, R.id.widget_start)
+    private val HIDDEN_BY_DEFAULT = listOf(
+        R.id.widget_circle_running,
+        R.id.widget_ring,
+        R.id.widget_title,
+        R.id.widget_title_image,
+        R.id.widget_running_title,
+        R.id.widget_timer,
+        R.id.widget_timer_paused,
+        R.id.widget_controls,
+    )
+
     private class StepRow(val root: Int, val circle: Int, val emoji: Int, val title: Int, val check: Int)
 
     private val STEP_ROWS = listOf(
@@ -67,6 +79,7 @@ object TodayWidgetRenderer {
     private fun build(context: Context, layout: Int, current: TodayWidget.Current?, wide: Boolean): RemoteViews {
         val views = RemoteViews(context.packageName, layout)
         views.setOnClickPendingIntent(R.id.widget_root, if (current?.running == true) WidgetIntents.openFocus(context) else WidgetIntents.openApp(context))
+        resetVisibility(views)
         if (current == null) {
             showNothingLeft(context, views, wide)
         } else {
@@ -74,6 +87,15 @@ object TodayWidgetRenderer {
             if (wide) showSteps(context, views, current.task)
         }
         return views
+    }
+
+    /**
+     * Der Launcher verwendet die Views des letzten Aufbaus weiter, solange das Layout gleich bleibt. Ohne diesen
+     * Grundzustand bliebe Altes stehen, etwa der laufende Countdown nach dem Pausieren.
+     */
+    private fun resetVisibility(views: RemoteViews) {
+        VISIBLE_BY_DEFAULT.forEach { views.setViewVisibility(it, View.VISIBLE) }
+        HIDDEN_BY_DEFAULT.forEach { views.setViewVisibility(it, View.GONE) }
     }
 
     private fun showNothingLeft(context: Context, views: RemoteViews, wide: Boolean) {
