@@ -28,7 +28,8 @@ class FocusAlarmScheduler(private val context: Context) {
         scheduleNext(state, nowMs)
         live.update(state, nowMs)
         val session = state.focus
-        if (session == null || FocusClock.remainingMs(session, nowMs) > 0) {
+        val subtasks = state.tasks.firstOrNull { it.id == session?.taskId }?.subtasks.orEmpty()
+        if (session == null || FocusClock.remainingMs(session, subtasks, nowMs) > 0) {
             notifications.cancel(NOTIFICATION_ID)
         }
     }

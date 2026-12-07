@@ -12,9 +12,11 @@ object FocusLive {
     }
 
     fun track(s: FocusSession, subtasks: List<Subtask>, nowMs: Long): Track {
-        val planned = (s.plannedMs / SECOND_MS).toInt().coerceAtLeast(1)
+        // Ein überziehender Step dehnt sein Segment, die folgenden rücken nach hinten.
+        val overrun = FocusClock.overrunMs(s, subtasks, nowMs)
+        val planned = ((s.plannedMs + overrun) / SECOND_MS).toInt().coerceAtLeast(1)
         // Grenzen: Beginn der offenen Steps (falls im Fokus schon welche abgehakt wurden) und das Ende jedes offenen Steps.
-        val cuts = (listOf(s.stepsFromMs) + FocusClock.stepEnds(subtasks, s.stepsFromMs).map { it.second })
+        val cuts = (listOf(s.stepsFromMs) + FocusClock.stepEnds(subtasks, s.stepsFromMs + overrun).map { it.second })
             .map { (it / SECOND_MS).toInt() }
             .filter { it in 1 until planned }
             .distinct()

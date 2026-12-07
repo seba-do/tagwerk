@@ -52,7 +52,7 @@
     <string name="day_short_sat">Sat</string>
     <string name="day_short_sun">Sun</string>
     <string name="alarm_time_up">The planned time is up.</string>
-    <string name="alarm_steps_done">All steps are done. The extra time is still running.</string>
+    <string name="alarm_step_up">Time for \"%1$s\" is up.</string>
     <string name="alarm_next_step">Up next: %1$s</string>
     <string name="reminder_before_one">Starts in 1 minute, at %1$s.</string>
     <string name="reminder_before">Starts in %1$d minutes, at %2$s.</string>

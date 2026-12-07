@@ -50,11 +50,14 @@ object TodayWidget {
      * Der Countdown läuft im Launcher von selbst, der Ring ist aber ein Bild und braucht einen Takt.
      * Am Ende des Timers wird einmal neu aufgebaut, weil die Anzeige dort aufs Überziehen umspringt.
      */
-    fun nextRefreshAtMs(nowMs: Long, zone: ZoneId, focus: FocusSession? = null): Long {
+    fun nextRefreshAtMs(nowMs: Long, zone: ZoneId, focus: FocusSession? = null, subtasks: List<Subtask> = emptyList()): Long {
         // Eine Sekunde Abstand, damit der neue Tag sicher begonnen hat.
         val newDay = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() + 1_000
-        val remaining = focus?.takeIf { it.pausedAtMs == null }?.let { FocusClock.remainingMs(it, nowMs) } ?: return newDay
-        if (remaining <= 0) return newDay
-        return minOf(newDay, nowMs + RING_TICK_MS, nowMs + remaining + 1_000)
+        val remaining = focus?.takeIf { it.pausedAtMs == null }?.let { FocusClock.remainingMs(it, subtasks, nowMs) } ?: return newDay
+        if (remaining <= 0 || FocusClock.isWaiting(focus, subtasks, nowMs)) return newDay
+        // Am Ende eines Steps, auf den weitere folgen, bleibt der Countdown stehen.
+        val step = FocusClock.currentStage(subtasks, FocusClock.elapsedMs(focus, nowMs), focus.stepsFromMs)
+            ?.takeIf { FocusClock.hasNextStep(subtasks) }
+        return minOf(newDay, nowMs + RING_TICK_MS, nowMs + minOf(remaining, step?.remainingMs ?: remaining) + 1_000)
     }
 }

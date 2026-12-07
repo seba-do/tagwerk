@@ -50,7 +50,7 @@ day_short_fri | Fri | Fr
 day_short_sat | Sat | Sa
 day_short_sun | Sun | So
 alarm_time_up | The planned time is up. | Die geplante Zeit ist um.
-alarm_steps_done | All steps are done. The extra time is still running. | Alle Schritte sind durch. Die Zusatzzeit läuft noch.
+alarm_step_up | Time for "%1$s" is up. | Die Zeit für „%1$s“ ist um.
 alarm_next_step | Up next: %1$s | Weiter mit: %1$s
 reminder_before_one | Starts in 1 minute, at %1$s. | Startet in 1 Minute, um %1$s.
 reminder_before | Starts in %1$d minutes, at %2$s. | Startet in %1$d Minuten, um %2$s.

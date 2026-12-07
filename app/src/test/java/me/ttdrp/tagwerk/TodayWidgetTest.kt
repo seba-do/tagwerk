@@ -168,6 +168,15 @@ class TodayWidgetTest {
     }
 
     @Test
+    fun `am Ende eines Steps wird neu aufgebaut, danach steht der Countdown`() {
+        val now = day.atTime(15, 0).atZone(zone).toInstant().toEpochMilli()
+        val steps = listOf(Subtask(title = "a", minutes = 10), Subtask(title = "b", minutes = 2))
+        val session = FocusSession("a", startedAtMs = now - 590_000, plannedMs = 12 * 60_000)
+        assertEquals(now + 11_000, TodayWidget.nextRefreshAtMs(now, zone, session, steps))
+        assertEquals(TodayWidget.nextRefreshAtMs(now, zone), TodayWidget.nextRefreshAtMs(now + 10_000, zone, session, steps))
+    }
+
+    @Test
     fun `kurz vor Mitternacht geht der neue Tag vor`() {
         val now = day.atTime(23, 59, 59).atZone(zone).toInstant().toEpochMilli()
         val session = FocusSession("a", startedAtMs = now, plannedMs = 30 * 60_000)

@@ -101,7 +101,7 @@ data class FocusSession(
     val plannedMs: Long,
     val pausedAtMs: Long? = null,
     val pausedTotalMs: Long = 0,
-    /** Ab dieser verstrichenen Zeit liegen die offenen Steps hintereinander. Verschiebt sich, wenn Steps im Fokus abgehakt werden. */
+    /** Ab dieser verstrichenen Zeit liegen die offenen Steps hintereinander. Beginn des laufenden Steps. */
     val stepsFromMs: Long = 0,
 )
 

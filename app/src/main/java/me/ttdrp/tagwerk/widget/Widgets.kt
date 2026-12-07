@@ -12,7 +12,6 @@ import android.widget.RemoteViews
 import androidx.annotation.ColorRes
 import androidx.compose.ui.graphics.toArgb
 import me.ttdrp.tagwerk.model.AppState
-import me.ttdrp.tagwerk.model.FocusSession
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.TodayWidget
 import me.ttdrp.tagwerk.ui.tintColor
@@ -37,7 +36,7 @@ object Widgets {
         val list = ids(app, manager, ListWidgetProvider::class.java)
         val current = TodayWidget.current(state, today, zone)
         val active = focusSmall.isNotEmpty() || focusWide.isNotEmpty() || day.isNotEmpty() || list.isNotEmpty()
-        scheduleRefresh(app, active, zone, current?.focus)
+        scheduleRefresh(app, active, zone, current)
         TodayWidgetRenderer.update(app, manager, focusSmall, focusWide, current)
         DayWidgetRenderer.update(app, manager, day, state, today, zone)
         ListWidgetRenderer.update(app, manager, list, state)
@@ -78,7 +77,7 @@ object Widgets {
     fun taskColor(task: Task): Int = task.color?.let { it or 0xFF000000.toInt() } ?: tintColor(task.tint).toArgb()
 
     /** Zum neuen Tag und, bei laufendem Timer, für den Fortschrittsring. */
-    private fun scheduleRefresh(context: Context, active: Boolean, zone: ZoneId, focus: FocusSession?) {
+    private fun scheduleRefresh(context: Context, active: Boolean, zone: ZoneId, current: TodayWidget.Current?) {
         val alarms = context.getSystemService(AlarmManager::class.java)
         val pending = PendingIntent.getBroadcast(
             context,
@@ -87,7 +86,8 @@ object Widgets {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         if (active) {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC, TodayWidget.nextRefreshAtMs(System.currentTimeMillis(), zone, focus), pending)
+            val atMs = TodayWidget.nextRefreshAtMs(System.currentTimeMillis(), zone, current?.focus, current?.task?.subtasks.orEmpty())
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC, atMs, pending)
         } else {
             alarms.cancel(pending)
         }

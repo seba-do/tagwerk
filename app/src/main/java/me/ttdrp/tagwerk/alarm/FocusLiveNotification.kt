@@ -38,7 +38,7 @@ class FocusLiveNotification(private val context: Context) {
     private fun build(state: AppState, nowMs: Long): Notification? {
         val session = state.focus ?: return null
         val task = state.tasks.firstOrNull { it.id == session.taskId } ?: return null
-        val remaining = FocusClock.remainingMs(session, nowMs)
+        val remaining = FocusClock.remainingMs(session, task.subtasks, nowMs)
         val paused = session.pausedAtMs != null
         val elapsed = FocusClock.elapsedMs(session, nowMs)
         val timed = task.subtasks.filter { it.minutes != null }
@@ -75,7 +75,7 @@ class FocusLiveNotification(private val context: Context) {
             .setContentIntent(PendingIntent.getActivity(context, 1, open, PENDING_FLAGS))
             // setRequestPromotedOngoing() gibt es erst ab SDK 36.1, das Extra wirkt schon unter 36.0.
             .addExtras(android.os.Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
-        if (paused) {
+        if (paused || FocusClock.isWaiting(session, task.subtasks, nowMs)) {
             builder.setShowWhen(false).setShortCriticalText(FocusClock.format(remaining))
         } else {
             builder.setWhen(endMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(remaining > 0)
