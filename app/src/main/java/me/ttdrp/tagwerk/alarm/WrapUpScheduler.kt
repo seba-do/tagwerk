@@ -56,8 +56,9 @@ class WrapUpScheduler(private val context: Context) {
     /** Zeigt die Meldung nur, wenn heute noch etwas offen ist. */
     fun showIfWorthIt(state: AppState, today: LocalDate) {
         if (!settings().reminder || !WrapUp.worthAsking(state, today)) return
-        val open = CarryOver.openOn(state.tasks, today).size
-        val done = CarryOver.summary(state.tasks, today).doneCount
+        val summary = CarryOver.summary(state.tasks, today)
+        val open = summary.openCount
+        val done = summary.doneCount
         notifications.createNotificationChannel(channel())
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)

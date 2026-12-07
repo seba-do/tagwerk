@@ -22,6 +22,9 @@ object WrapUp {
         return at(today).takeIf { it > nowMs } ?: at(today.plusDays(1))
     }
 
-    /** Ohne offene Einträge gibt es nichts zu entscheiden, also auch keine Meldung. */
-    fun worthAsking(state: AppState, day: LocalDate): Boolean = CarryOver.openOn(state.tasks, day).isNotEmpty()
+    /**
+     * Ohne offene Einträge gibt es nichts abzuschließen, also auch keine Meldung.
+     * Zählt alle Plan-Einträge des Tages, Serien-Termine eingeschlossen: Sonst bleibt ein Tag voller Routinen stumm.
+     */
+    fun worthAsking(state: AppState, day: LocalDate): Boolean = CarryOver.summary(state.tasks, day).openCount > 0
 }

@@ -107,4 +107,13 @@ class CarryOverTest {
         assertTrue(WrapUp.worthAsking(AppState(tasks = listOf(plan("a", 0))), today))
         assertFalse(WrapUp.worthAsking(AppState(tasks = listOf(plan("a", 0, done = true))), today))
     }
+
+    @Test
+    fun `Abendmeldung zaehlt offene Serien-Termine mit`() {
+        val series = Task(id = "s", title = "Serie", kind = Kind.PLAN, epochDay = day(-5), repeat = Repeat(RepeatRule.DAILY))
+        assertTrue(WrapUp.worthAsking(AppState(tasks = listOf(series)), today))
+        // Abgehakt wird ein Serien-Termin als gespeicherte Ausnahme: dann ist nichts mehr offen.
+        val doneToday = plan("s-heute", 0, done = true).copy(seriesId = "s")
+        assertFalse(WrapUp.worthAsking(AppState(tasks = listOf(series.copy(exceptions = listOf(day(0))), doneToday)), today))
+    }
 }
