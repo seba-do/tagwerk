@@ -116,4 +116,13 @@ class CarryOverTest {
         val doneToday = plan("s-heute", 0, done = true).copy(seriesId = "s")
         assertFalse(WrapUp.worthAsking(AppState(tasks = listOf(series.copy(exceptions = listOf(day(0))), doneToday)), today))
     }
+
+    @Test
+    fun `Tagesabschluss bietet nur offene Serien-Termine von heute zum Abhaken an`() {
+        val series = Task(id = "s", title = "Serie", kind = Kind.PLAN, epochDay = day(-5), repeat = Repeat(RepeatRule.DAILY))
+        val routines = CarryOver.openRoutinesOn(listOf(series, plan("einmalig", 0)), today)
+        assertEquals(listOf("s"), routines.map { it.seriesId })
+        val doneToday = plan("s-heute", 0, done = true).copy(seriesId = "s")
+        assertTrue(CarryOver.openRoutinesOn(listOf(series.copy(exceptions = listOf(day(0))), doneToday), today).isEmpty())
+    }
 }

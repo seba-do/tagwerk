@@ -374,8 +374,11 @@ wrapup_summary | %1$d done · %2$s | %1$d erledigt · %2$s
 wrapup_summary_none | Nothing checked off today. That happens too. | Heute nichts abgehakt. Kommt auch vor.
 wrapup_open_header | Still open | Noch offen
 wrapup_all_sorted | Everything has its place. Good night. | Alles hat seinen Platz. Gute Nacht.
+wrapup_routines_header | Routines still open | Routinen noch offen
+wrapup_routine_done | Done | Erledigt
 wrapup_notification_title | Wrap up the day | Tag abschließen
 wrapup_notification_text | %1$d done, %2$d still open. Where should they go? | %1$d erledigt, %2$d noch offen. Wohin damit?
+wrapup_notification_text_routines | %1$d done, %2$d routines still open. | %1$d erledigt, %2$d Routinen noch offen.
 channel_wrapup | Day wrap-up | Tagesabschluss
 channel_wrapup_description | A short evening nudge to sort what is still open | Abends ein kurzer Anstoß, Offenes einzusortieren
 settings_wrapup | Day wrap-up | Tagesabschluss

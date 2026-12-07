@@ -59,12 +59,14 @@ class WrapUpScheduler(private val context: Context) {
         val summary = CarryOver.summary(state.tasks, today)
         val open = summary.openCount
         val done = summary.doneCount
+        // Nur Serien offen: Die brauchen keinen neuen Platz, also nicht "Wohin damit?" fragen.
+        val text = if (CarryOver.openOn(state.tasks, today).isEmpty()) R.string.wrapup_notification_text_routines else R.string.wrapup_notification_text
         notifications.createNotificationChannel(channel())
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(TaskReminderScheduler.NOTIFICATION_COLOR)
             .setContentTitle(context.getString(R.string.wrapup_notification_title))
-            .setContentText(context.getString(R.string.wrapup_notification_text, done, open))
+            .setContentText(context.getString(text, done, open))
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openIntent())

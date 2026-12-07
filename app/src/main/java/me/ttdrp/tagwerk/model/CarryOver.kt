@@ -26,6 +26,13 @@ object CarryOver {
         tasks.filter { it.kind == Kind.PLAN && !it.isDone && it.isSingle && it.epochDay == day.toEpochDay() }
 
     /**
+     * Offene Serien-Termine eines Tages. Sie brauchen keinen neuen Platz, weil sie ohnehin wiederkommen,
+     * aber der Tagesabschluss bietet sie zum Abhaken an.
+     */
+    fun openRoutinesOn(tasks: List<Task>, day: LocalDate): List<Task> =
+        Recurrence.forDay(tasks, day).filter { it.kind == Kind.PLAN && !it.isDone && it.seriesId != null }
+
+    /**
      * Auf einen anderen Tag. Eine feste Uhrzeit passt dort selten, also bleibt nur die Tageszeit.
      * Der Zähler steigt nur beim Schieben nach vorn, nicht beim Zurückholen in die Vergangenheit.
      */

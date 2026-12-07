@@ -360,8 +360,11 @@
     <string name="wrapup_summary_none">Nothing checked off today. That happens too.</string>
     <string name="wrapup_open_header">Still open</string>
     <string name="wrapup_all_sorted">Everything has its place. Good night.</string>
+    <string name="wrapup_routines_header">Routines still open</string>
+    <string name="wrapup_routine_done">Done</string>
     <string name="wrapup_notification_title">Wrap up the day</string>
     <string name="wrapup_notification_text">%1$d done, %2$d still open. Where should they go?</string>
+    <string name="wrapup_notification_text_routines">%1$d done, %2$d routines still open.</string>
     <string name="channel_wrapup">Day wrap-up</string>
     <string name="channel_wrapup_description">A short evening nudge to sort what is still open</string>
     <string name="settings_wrapup">Day wrap-up</string>
