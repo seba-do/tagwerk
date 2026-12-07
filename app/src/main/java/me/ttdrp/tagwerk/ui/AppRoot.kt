@@ -72,7 +72,6 @@ import me.ttdrp.tagwerk.model.Kind
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.Recurrence
 import me.ttdrp.tagwerk.model.TaskReminders
-import me.ttdrp.tagwerk.model.WrapUp
 import java.time.ZoneId
 import java.time.LocalDate
 
@@ -159,7 +158,7 @@ fun AppRoot(vm: AppViewModel) {
     val needsNotifications = remember(state, reminderSettings, wrapUpSettings) {
         state.focus != null ||
             TaskReminders.nextAtMs(state, reminderSettings, ZoneId.systemDefault(), System.currentTimeMillis()) != null ||
-            (wrapUpSettings.reminder && WrapUp.worthAsking(state, LocalDate.now()))
+            wrapUpSettings.reminder
     }
     LaunchedEffect(needsNotifications) {
         val notificationsOn = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()

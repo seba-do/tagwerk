@@ -22,6 +22,15 @@ object WrapUp {
         return at(today).takeIf { it > nowMs } ?: at(today.plusDays(1))
     }
 
-    /** Ohne offene Einträge gibt es nichts zu entscheiden, also auch keine Meldung. */
-    fun worthAsking(state: AppState, day: LocalDate): Boolean = CarryOver.openOn(state.tasks, day).isNotEmpty()
+    /**
+     * Die Meldung kommt jeden Abend, weil der Abschluss auch fragt, wie der Tag lief.
+     * Was offen ist, entscheidet nur über den Text.
+     */
+    fun nudge(state: AppState, day: LocalDate): Nudge = when {
+        CarryOver.openOn(state.tasks, day).isNotEmpty() -> Nudge.SORT_OPEN
+        CarryOver.openRoutinesOn(state.tasks, day).isNotEmpty() -> Nudge.ROUTINES_OPEN
+        else -> Nudge.ALL_DONE
+    }
+
+    enum class Nudge { SORT_OPEN, ROUTINES_OPEN, ALL_DONE }
 }

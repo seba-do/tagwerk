@@ -104,7 +104,26 @@ class CarryOverTest {
         assertEquals(today.plusDays(1).atTime(20, 0).toInstant(utc).toEpochMilli(), WrapUp.nextAtMs(settings, utc, late))
         assertNull(WrapUp.nextAtMs(settings.copy(reminder = false), utc, morning))
 
-        assertTrue(WrapUp.worthAsking(AppState(tasks = listOf(plan("a", 0))), today))
-        assertFalse(WrapUp.worthAsking(AppState(tasks = listOf(plan("a", 0, done = true))), today))
+        assertEquals(WrapUp.Nudge.SORT_OPEN, WrapUp.nudge(AppState(tasks = listOf(plan("a", 0))), today))
+        assertEquals(WrapUp.Nudge.ALL_DONE, WrapUp.nudge(AppState(tasks = listOf(plan("a", 0, done = true))), today))
+        assertEquals(WrapUp.Nudge.ALL_DONE, WrapUp.nudge(AppState(), today))
+    }
+
+    @Test
+    fun `Abendmeldung erkennt, wenn nur Serien-Termine offen sind`() {
+        val series = Task(id = "s", title = "Serie", kind = Kind.PLAN, epochDay = day(-5), repeat = Repeat(RepeatRule.DAILY))
+        assertEquals(WrapUp.Nudge.ROUTINES_OPEN, WrapUp.nudge(AppState(tasks = listOf(series)), today))
+        // Abgehakt wird ein Serien-Termin als gespeicherte Ausnahme: dann ist nichts mehr offen.
+        val doneToday = plan("s-heute", 0, done = true).copy(seriesId = "s")
+        assertEquals(WrapUp.Nudge.ALL_DONE, WrapUp.nudge(AppState(tasks = listOf(series.copy(exceptions = listOf(day(0))), doneToday)), today))
+    }
+
+    @Test
+    fun `Tagesabschluss bietet nur offene Serien-Termine von heute zum Abhaken an`() {
+        val series = Task(id = "s", title = "Serie", kind = Kind.PLAN, epochDay = day(-5), repeat = Repeat(RepeatRule.DAILY))
+        val routines = CarryOver.openRoutinesOn(listOf(series, plan("einmalig", 0)), today)
+        assertEquals(listOf("s"), routines.map { it.seriesId })
+        val doneToday = plan("s-heute", 0, done = true).copy(seriesId = "s")
+        assertTrue(CarryOver.openRoutinesOn(listOf(series.copy(exceptions = listOf(day(0))), doneToday), today).isEmpty())
     }
 }

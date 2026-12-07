@@ -53,17 +53,24 @@ class WrapUpScheduler(private val context: Context) {
 
     private fun canScheduleExact() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
-    /** Zeigt die Meldung nur, wenn heute noch etwas offen ist. */
-    fun showIfWorthIt(state: AppState, today: LocalDate) {
-        if (!settings().reminder || !WrapUp.worthAsking(state, today)) return
-        val open = CarryOver.openOn(state.tasks, today).size
-        val done = CarryOver.summary(state.tasks, today).doneCount
+    /** Zeigt die Meldung jeden Abend, solange sie in den Einstellungen an ist. */
+    fun show(state: AppState, today: LocalDate) {
+        if (!settings().reminder) return
+        val summary = CarryOver.summary(state.tasks, today)
+        val open = summary.openCount
+        val done = summary.doneCount
+        val text = when (WrapUp.nudge(state, today)) {
+            WrapUp.Nudge.SORT_OPEN -> context.getString(R.string.wrapup_notification_text, done, open)
+            // Serien brauchen keinen neuen Platz, also nicht "Wohin damit?" fragen.
+            WrapUp.Nudge.ROUTINES_OPEN -> context.getString(R.string.wrapup_notification_text_routines, done, open)
+            WrapUp.Nudge.ALL_DONE -> context.getString(R.string.wrapup_notification_text_done, done)
+        }
         notifications.createNotificationChannel(channel())
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(TaskReminderScheduler.NOTIFICATION_COLOR)
             .setContentTitle(context.getString(R.string.wrapup_notification_title))
-            .setContentText(context.getString(R.string.wrapup_notification_text, done, open))
+            .setContentText(text)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openIntent())

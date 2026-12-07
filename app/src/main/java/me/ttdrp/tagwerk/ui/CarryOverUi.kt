@@ -66,7 +66,7 @@ fun CarryRow(
     task: Task,
     primaryLabel: String,
     onPrimary: () -> Unit,
-    onMore: () -> Unit,
+    onMore: (() -> Unit)?,
     showOrigin: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -94,7 +94,7 @@ fun CarryRow(
             )
         }
         PillLabel(primaryLabel, container = MaterialTheme.colorScheme.surfaceVariant, tight = true, onClick = onPrimary)
-        RoundIconButton(Icons.Outlined.MoreHoriz, str(R.string.cd_more_options), onMore, size = 36.dp)
+        onMore?.let { RoundIconButton(Icons.Outlined.MoreHoriz, str(R.string.cd_more_options), it, size = 36.dp) }
     }
 }
 
@@ -243,6 +243,7 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit, onOpen
     val today = LocalDate.now()
     val tomorrow = today.plusDays(1)
     val open = CarryOver.openOn(state.tasks, today)
+    val routines = CarryOver.openRoutinesOn(state.tasks, today)
     val summary = CarryOver.summary(state.tasks, today)
     var moreFor by remember { mutableStateOf<Task?>(null) }
     val close: () -> Unit = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } }
@@ -294,14 +295,15 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit, onOpen
                     modifier = Modifier.padding(top = 14.dp),
                 )
             }
-            if (open.isEmpty()) {
+            if (open.isEmpty() && routines.isEmpty()) {
                 Text(
                     str(R.string.wrapup_all_sorted),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(vertical = 24.dp),
                 )
-            } else {
+            }
+            if (open.isNotEmpty()) {
                 Row(Modifier.padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle(str(R.string.wrapup_open_header), Modifier.weight(1f))
                     if (open.size > 1) {
@@ -315,6 +317,22 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit, onOpen
                             primaryLabel = str(R.string.carry_tomorrow),
                             onPrimary = { vm.carryTo(task, tomorrow) },
                             onMore = { moreFor = task },
+                            showOrigin = false,
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
+            }
+            // Serien-Termine kommen morgen von selbst wieder: hier nur abhaken, kein Verschieben.
+            if (routines.isNotEmpty()) {
+                SectionTitle(str(R.string.wrapup_routines_header), Modifier.padding(top = 16.dp, bottom = 4.dp))
+                LazyColumn(Modifier.heightIn(max = 240.dp)) {
+                    items(routines, key = { it.id }) { task ->
+                        CarryRow(
+                            task = task,
+                            primaryLabel = str(R.string.wrapup_routine_done),
+                            onPrimary = { vm.toggleDone(task) },
+                            onMore = null,
                             showOrigin = false,
                             modifier = Modifier.animateItem(),
                         )
