@@ -35,29 +35,29 @@ class LogicTest {
     fun `pausierte Zeit zaehlt nicht und der Stand bleibt beim Pausieren stehen`() {
         var s = FocusClock.start("t", 30, nowMs = 0)
         s = FocusClock.pause(s, 10 * minute)
-        assertEquals(20 * minute, FocusClock.remainingMs(s, 99 * minute))
+        assertEquals(20 * minute, FocusClock.remainingMs(s, emptyList(), 99 * minute))
         s = FocusClock.resume(s, 20 * minute)
-        assertEquals(20 * minute, FocusClock.remainingMs(s, 20 * minute))
-        assertEquals(15 * minute, FocusClock.remainingMs(s, 25 * minute))
+        assertEquals(20 * minute, FocusClock.remainingMs(s, emptyList(), 20 * minute))
+        assertEquals(15 * minute, FocusClock.remainingMs(s, emptyList(), 25 * minute))
     }
 
     @Test
     fun `verlaengern addiert zur Restzeit und Ueberziehen wird negativ angezeigt`() {
         val s = FocusClock.extend(FocusClock.start("t", 10, 0), 5)
-        assertEquals(5 * minute, FocusClock.remainingMs(s, 10 * minute))
-        assertEquals("+01:00", FocusClock.format(FocusClock.remainingMs(s, 16 * minute)))
+        assertEquals(5 * minute, FocusClock.remainingMs(s, emptyList(), 10 * minute))
+        assertEquals("+01:00", FocusClock.format(FocusClock.remainingMs(s, emptyList(), 16 * minute)))
     }
 
     @Test
-    fun `aktuelle Teilaufgabe ergibt sich aus der verstrichenen Zeit`() {
+    fun `erste offene Teilaufgabe mit Zeit laeuft, bis sie abgehakt ist`() {
         val subs = listOf(
             Subtask(title = "a", minutes = 5),
             Subtask(title = "ohne Zeit"),
             Subtask(title = "b", minutes = 10),
         )
         assertEquals(FocusClock.Stage(0, 2 * minute), FocusClock.currentStage(subs, 3 * minute))
-        assertEquals(FocusClock.Stage(2, 9 * minute), FocusClock.currentStage(subs, 6 * minute))
-        assertNull(FocusClock.currentStage(subs, 15 * minute))
+        assertEquals(FocusClock.Stage(0, -1 * minute), FocusClock.currentStage(subs, 6 * minute))
+        assertNull(FocusClock.currentStage(subs.map { it.copy(done = true) }, 6 * minute))
     }
 
     @Test

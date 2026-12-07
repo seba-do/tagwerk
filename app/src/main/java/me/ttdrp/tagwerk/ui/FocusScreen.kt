@@ -188,8 +188,8 @@ private fun ActiveFocus(session: FocusSession, task: Task, vm: AppViewModel) {
     }
     val feedback = LocalFeedback.current
     var ringCenter by remember { mutableStateOf<Offset?>(null) }
-    val remaining = FocusClock.remainingMs(session, now)
-    val progress = FocusClock.progress(session, now)
+    val remaining = FocusClock.remainingMs(session, task.subtasks, now)
+    val progress = FocusClock.progress(session, task.subtasks, now)
     val elapsed = FocusClock.elapsedMs(session, now)
     val paused = session.pausedAtMs != null
     val stage = FocusClock.currentStage(task.subtasks, elapsed, session.stepsFromMs)

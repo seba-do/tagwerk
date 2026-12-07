@@ -20,27 +20,33 @@ object FocusAlarms {
     /** Was ein ausgelöster Alarm meldet. Null, wenn er überholt ist: Dann bleibt er stumm. */
     fun message(s: FocusSession, task: Task, nowMs: Long): AlarmText? {
         if (s.pausedAtMs != null) return null
-        val elapsed = FocusClock.elapsedMs(s, nowMs)
-        if (elapsed >= s.plannedMs) return AlarmText(task.title, str(R.string.alarm_time_up))
-        if (offsets(s, task.subtasks).none { it <= elapsed }) return null
-        val stage = FocusClock.currentStage(task.subtasks, elapsed, s.stepsFromMs)
-        val text = if (stage == null) {
-            str(R.string.alarm_steps_done)
-        } else {
-            str(R.string.alarm_next_step, task.subtasks[stage.index].title)
-        }
-        return AlarmText(task.title, text)
+        if (FocusClock.remainingMs(s, task.subtasks, nowMs) <= 0) return AlarmText(task.title, str(R.string.alarm_time_up))
+        val ends = FocusClock.stepEnds(task.subtasks, s.stepsFromMs)
+        val (index, end) = ends.firstOrNull() ?: return null
+        if (FocusClock.elapsedMs(s, nowMs) < end) return null
+        val over = str(R.string.alarm_step_up, task.subtasks[index].title)
+        val next = ends.getOrNull(1)?.let { (i, _) -> " " + str(R.string.alarm_next_step, task.subtasks[i].title) }.orEmpty()
+        return AlarmText(task.title, over + next)
     }
 
-    /** Nach einem Neustart des Geräts: Ist das Ende gerade erst verpasst worden? Alte Timer klingeln nicht mehr. */
-    fun missedFinish(s: FocusSession, nowMs: Long): Boolean {
+    /**
+     * Nach einem Neustart des Geräts: Ist das Ende gerade erst verpasst worden? Alte Timer klingeln nicht mehr.
+     * Wartet ein abgelaufener Step aufs Abhaken, zählt sein Ende, denn vorher kommt kein weiterer Alarm.
+     */
+    fun missedFinish(s: FocusSession, subtasks: List<Subtask>, nowMs: Long): Boolean {
         if (s.pausedAtMs != null) return false
-        val overtime = FocusClock.elapsedMs(s, nowMs) - s.plannedMs
+        val overtime = if (FocusClock.isWaiting(s, subtasks, nowMs)) {
+            FocusClock.overrunMs(s, subtasks, nowMs)
+        } else {
+            -FocusClock.remainingMs(s, subtasks, nowMs)
+        }
         return overtime in 0 until MISSED_LIMIT_MS
     }
 
+    /** Das Ende des laufenden Steps. Das Ende der Aufgabe steht erst fest, wenn kein weiterer Step mehr wartet. */
     private fun offsets(s: FocusSession, subtasks: List<Subtask>): List<Long> {
-        val stepEnds = FocusClock.stepEnds(subtasks, s.stepsFromMs).map { it.second }
-        return (stepEnds.filter { it < s.plannedMs } + s.plannedMs).distinct()
+        val stepEnd = FocusClock.stepEnds(subtasks, s.stepsFromMs).firstOrNull()?.second
+        if (stepEnd != null && FocusClock.hasNextStep(subtasks)) return listOf(stepEnd)
+        return listOfNotNull(stepEnd?.takeIf { it < s.plannedMs }, s.plannedMs)
     }
 }

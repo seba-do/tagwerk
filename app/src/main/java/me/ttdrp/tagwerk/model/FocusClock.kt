@@ -13,11 +13,32 @@ object FocusClock {
     fun elapsedMs(s: FocusSession, nowMs: Long): Long =
         (s.pausedAtMs ?: nowMs) - s.startedAtMs - s.pausedTotalMs
 
-    /** Kann negativ werden: Dann läuft die Aufgabe über die geplante Zeit hinaus. */
-    fun remainingMs(s: FocusSession, nowMs: Long): Long = s.plannedMs - elapsedMs(s, nowMs)
+    /**
+     * Gesamte Restzeit, für alle Anzeigen. Kann negativ werden: Dann läuft die Aufgabe über die geplante Zeit hinaus.
+     * Überzieht ein Step, auf den noch weitere folgen, bleibt sie stehen: Die folgenden behalten ihre volle Dauer.
+     */
+    fun remainingMs(s: FocusSession, subtasks: List<Subtask>, nowMs: Long): Long =
+        s.plannedMs + overrunMs(s, subtasks, nowMs) - elapsedMs(s, nowMs)
 
-    fun progress(s: FocusSession, nowMs: Long): Float =
-        if (s.plannedMs <= 0) 1f else (elapsedMs(s, nowMs).toFloat() / s.plannedMs).coerceIn(0f, 1f)
+    fun progress(s: FocusSession, subtasks: List<Subtask>, nowMs: Long): Float {
+        val planned = s.plannedMs + overrunMs(s, subtasks, nowMs)
+        return if (planned <= 0) 1f else (elapsedMs(s, nowMs).toFloat() / planned).coerceIn(0f, 1f)
+    }
+
+    /** Der laufende Step ist abgelaufen, aber noch offen, und weitere warten. Solange steht [remainingMs] still. */
+    fun isWaiting(s: FocusSession, subtasks: List<Subtask>, nowMs: Long): Boolean {
+        val stage = currentStage(subtasks, elapsedMs(s, nowMs), s.stepsFromMs) ?: return false
+        return stage.remainingMs <= 0 && hasNextStep(subtasks)
+    }
+
+    /** Um so viel verschiebt der laufende Step die folgenden. Der letzte verschiebt nichts, er überzieht die Aufgabe selbst. */
+    fun overrunMs(s: FocusSession, subtasks: List<Subtask>, nowMs: Long): Long {
+        if (!hasNextStep(subtasks)) return 0
+        val stage = currentStage(subtasks, elapsedMs(s, nowMs), s.stepsFromMs) ?: return 0
+        return (-stage.remainingMs).coerceAtLeast(0)
+    }
+
+    fun hasNextStep(subtasks: List<Subtask>): Boolean = openTimed(subtasks).size > 1
 
     fun pause(s: FocusSession, nowMs: Long): FocusSession =
         if (s.pausedAtMs != null) s else s.copy(pausedAtMs = nowMs)
@@ -56,41 +77,41 @@ object FocusClock {
     fun stepEnds(subtasks: List<Subtask>, fromMs: Long = 0): List<Pair<Int, Long>> {
         var boundary = fromMs
         return subtasks.mapIndexedNotNull { index, sub ->
-            val minutes = sub.minutes?.takeUnless { sub.done } ?: return@mapIndexedNotNull null
-            boundary += minutes * MINUTE_MS
+            boundary += openMs(sub) ?: return@mapIndexedNotNull null
             index to boundary
         }
     }
 
-    /** Index der gerade laufenden Teilaufgabe und ihre Restzeit, oder null ohne Teil-Timer. */
+    /**
+     * Der laufende Step ist der erste offene mit Dauer und bleibt es, bis er abgehakt wird. Seine Restzeit wird
+     * negativ, wenn er überzieht. Null ohne offenen Step mit Dauer.
+     */
     fun currentStage(subtasks: List<Subtask>, elapsedMs: Long, fromMs: Long = 0): Stage? =
-        stepEnds(subtasks, fromMs)
-            .firstOrNull { (_, end) -> elapsedMs < end }
-            ?.let { (index, end) -> Stage(index, end - elapsedMs) }
+        stepEnds(subtasks, fromMs).firstOrNull()?.let { (index, end) -> Stage(index, end - elapsedMs) }
 
     /**
      * Steps der Fokus-Aufgabe wurden abgehakt, wieder geöffnet oder in der Dauer geändert: Der Timer zieht nach.
-     * - Der laufende Step behält seine Restzeit, die übrigen offenen Steps reihen sich davor und dahinter ein.
-     * - Ist der laufende Step selbst erledigt, beginnen die übrigen offenen Steps jetzt.
-     * - Sind alle Steps schon abgelaufen, kürzt Abhaken nichts mehr, wieder Öffnen hängt Zeit an.
-     * Zusatzzeit aus [extend] bleibt erhalten, weil nur die Differenz der Steps auf [FocusSession.plannedMs] wirkt.
+     * - Bleibt der laufende Step derselbe, behält er seine Restzeit, und nur die folgenden Steps ändern die Gesamtzeit.
+     * - Läuft danach ein anderer Step, beginnt er jetzt mit voller Dauer. Zusatzzeit aus [extend] bleibt erhalten.
+     * - Ist kein Step mehr offen, bleibt nur die Zusatzzeit oder die schon aufgelaufene Überzeit.
      */
     fun followSteps(s: FocusSession, before: List<Subtask>, after: List<Subtask>, nowMs: Long): FocusSession {
-        if (openTimed(before) == openTimed(after)) return s
-        val elapsed = elapsedMs(s, nowMs)
-        val oldEnd = stepEnds(before, s.stepsFromMs).lastOrNull()?.second ?: s.stepsFromMs
-        val current = currentStage(before, elapsed, s.stepsFromMs)
-        val from = if (current == null) {
-            s.stepsFromMs
-        } else {
-            val id = before[current.index].id
-            // Ende des laufenden Steps in der neuen Reihe, gerechnet ab 0. Null, wenn er jetzt erledigt ist.
-            val endFromZero = stepEnds(after).firstOrNull { (index, _) -> after[index].id == id }?.second
-            if (endFromZero == null) elapsed else elapsed + current.remainingMs - endFromZero
+        val old = openTimed(before)
+        val new = openTimed(after)
+        if (old == new) return s
+        val current = old.firstOrNull()
+        val next = new.firstOrNull()
+        if (current != null && next != null && current.first == next.first) {
+            return s.copy(
+                stepsFromMs = s.stepsFromMs + current.second - next.second,
+                plannedMs = s.plannedMs + new.drop(1).sumOf { it.second } - old.drop(1).sumOf { it.second },
+            )
         }
-        val newEnd = stepEnds(after, from).lastOrNull()?.second ?: from
-        val delta = if (current == null) (newEnd - oldEnd).coerceAtLeast(0) else newEnd - oldEnd
-        return s.copy(stepsFromMs = from, plannedMs = s.plannedMs + delta)
+        val elapsed = elapsedMs(s, nowMs)
+        val currentLeft = currentStage(before, elapsed, s.stepsFromMs)?.remainingMs?.coerceAtLeast(0) ?: 0
+        val extra = remainingMs(s, before, nowMs) - currentLeft - old.drop(1).sumOf { it.second }
+        val left = if (next == null) extra else new.sumOf { it.second } + extra.coerceAtLeast(0)
+        return s.copy(stepsFromMs = elapsed, plannedMs = elapsed + left)
     }
 
     /** Wendet [followSteps] auf einen Zustandswechsel an. Gilt nur, solange derselbe Fokus weiterläuft. */
@@ -104,8 +125,11 @@ object FocusClock {
         return if (next == session) after else after.copy(focus = next)
     }
 
-    private fun openTimed(subtasks: List<Subtask>) =
-        subtasks.filter { !it.done && it.minutes != null }.map { it.id to it.minutes }
+    /** Offene Steps mit Dauer: id und Dauer in Millisekunden. */
+    private fun openTimed(subtasks: List<Subtask>): List<Pair<String, Long>> =
+        subtasks.mapNotNull { sub -> openMs(sub)?.let { sub.id to it } }
+
+    private fun openMs(sub: Subtask): Long? = sub.minutes?.takeIf { !sub.done && it > 0 }?.let { it * MINUTE_MS }
 
     data class Stage(val index: Int, val remainingMs: Long)
 

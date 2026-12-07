@@ -24,6 +24,8 @@ class FocusAlarmsTest {
         Subtask(title = "Formular", minutes = 10),
     )
 
+    private val lastOpen = steps.mapIndexed { i, sub -> if (i == 0) sub.copy(done = true) else sub }
+
     private fun at(minutes: Long) = start + minutes * min
 
     @Test
@@ -35,11 +37,14 @@ class FocusAlarmsTest {
     }
 
     @Test
-    fun `jeder Schritt klingelt und das Ende nur einmal`() {
+    fun `jeder Schritt klingelt einmal, das Ende erst wenn keiner mehr wartet`() {
         val s = FocusClock.start("t", 15, start)
         assertEquals(at(5), FocusAlarms.nextAtMs(s, steps, start))
-        assertEquals(at(15), FocusAlarms.nextAtMs(s, steps, at(5)))
-        assertNull(FocusAlarms.nextAtMs(s, steps, at(15)))
+        assertNull(FocusAlarms.nextAtMs(s, steps, at(5)))
+        assertNull(FocusAlarms.nextAtMs(s, steps, at(16)))
+        val next = FocusClock.followSteps(s, steps, lastOpen, at(7))
+        assertEquals(at(17), FocusAlarms.nextAtMs(next, lastOpen, at(7)))
+        assertNull(FocusAlarms.nextAtMs(next, lastOpen, at(17)))
     }
 
     @Test
@@ -57,40 +62,48 @@ class FocusAlarmsTest {
     }
 
     @Test
-    fun `Schritte hinter dem geplanten Ende zaehlen nicht`() {
+    fun `letzter Schritt hinter dem geplanten Ende zaehlt nicht`() {
         val s = FocusClock.start("t", 7, start)
-        assertEquals(at(7), FocusAlarms.nextAtMs(s, steps, at(5)))
+        assertEquals(at(7), FocusAlarms.nextAtMs(s, lastOpen, at(5)))
     }
 
     @Test
-    fun `Meldung nennt den naechsten Schritt`() {
+    fun `Meldung nennt abgelaufenen und naechsten Schritt`() {
         val task = Task(title = "Steuer", subtasks = steps)
         val s = FocusClock.start("t", 15, start)
-        assertEquals(AlarmText("Steuer", "Up next: Formular"), FocusAlarms.message(s, task, at(5)))
+        assertEquals(AlarmText("Steuer", "Time for \"Belege\" is up. Up next: Formular"), FocusAlarms.message(s, task, at(5)))
     }
 
     @Test
     fun `Meldung am Ende nennt die Aufgabe`() {
-        val task = Task(title = "Steuer", subtasks = steps)
-        val s = FocusClock.start("t", 15, start)
-        assertEquals(AlarmText("Steuer", "The planned time is up."), FocusAlarms.message(s, task, at(15)))
-    }
-
-    @Test
-    fun `verspaeteter Alarm meldet den aktuellen Stand`() {
-        val task = Task(title = "Steuer", subtasks = steps)
-        val s = FocusClock.start("t", 15, start)
+        val task = Task(title = "Steuer", subtasks = lastOpen)
+        val s = FocusClock.start("t", 10, start)
+        assertEquals(AlarmText("Steuer", "The planned time is up."), FocusAlarms.message(s, task, at(10)))
         assertEquals("The planned time is up.", FocusAlarms.message(s, task, at(40))?.text)
     }
 
     @Test
-    fun `nach allen Schritten laeuft die Zusatzzeit weiter`() {
+    fun `solange ein Schritt ueberzieht und weitere warten ist die Aufgabe nicht um`() {
         val task = Task(title = "Steuer", subtasks = steps)
-        val s = FocusClock.extend(FocusClock.start("t", 15, start), 5)
-        assertEquals(
-            AlarmText("Steuer", "All steps are done. The extra time is still running."),
-            FocusAlarms.message(s, task, at(15)),
-        )
+        val s = FocusClock.start("t", 15, start)
+        assertEquals("Time for \"Belege\" is up. Up next: Formular", FocusAlarms.message(s, task, at(40))?.text)
+    }
+
+    @Test
+    fun `letzter Schritt mit Zusatzzeit klingelt zweimal`() {
+        val task = Task(title = "Steuer", subtasks = lastOpen)
+        val s = FocusClock.extend(FocusClock.start("t", 10, start), 5)
+        assertEquals(AlarmText("Steuer", "Time for \"Formular\" is up."), FocusAlarms.message(s, task, at(10)))
+        assertEquals(at(15), FocusAlarms.nextAtMs(s, lastOpen, at(10)))
+    }
+
+    @Test
+    fun `verpasstes Schritt-Ende wird nachgeholt, solange weitere warten`() {
+        val s = FocusClock.start("t", 15, start)
+        assertFalse(FocusAlarms.missedFinish(s, steps, at(4)))
+        assertTrue(FocusAlarms.missedFinish(s, steps, at(5)))
+        assertTrue(FocusAlarms.missedFinish(s, steps, at(64)))
+        assertFalse(FocusAlarms.missedFinish(s, steps, at(65)))
     }
 
     @Test
@@ -104,9 +117,9 @@ class FocusAlarmsTest {
     @Test
     fun `verpasstes Ende wird nur kurz danach nachgeholt`() {
         val s = FocusClock.start("t", 15, start)
-        assertFalse(FocusAlarms.missedFinish(s, at(14)))
-        assertTrue(FocusAlarms.missedFinish(s, at(20)))
-        assertFalse(FocusAlarms.missedFinish(s, at(15 + 61)))
-        assertFalse(FocusAlarms.missedFinish(FocusClock.pause(s, at(5)), at(20)))
+        assertFalse(FocusAlarms.missedFinish(s, emptyList(), at(14)))
+        assertTrue(FocusAlarms.missedFinish(s, emptyList(), at(20)))
+        assertFalse(FocusAlarms.missedFinish(s, emptyList(), at(15 + 61)))
+        assertFalse(FocusAlarms.missedFinish(FocusClock.pause(s, at(5)), emptyList(), at(20)))
     }
 }

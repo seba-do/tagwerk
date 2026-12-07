@@ -109,14 +109,14 @@ object TodayWidgetRenderer {
         views.setViewVisibility(R.id.widget_circle, View.GONE)
         views.setViewVisibility(R.id.widget_circle_running, View.VISIBLE)
         views.setViewVisibility(R.id.widget_ring, View.VISIBLE)
-        views.setImageViewBitmap(R.id.widget_ring, ringBitmap(context, FocusClock.progress(session, now)))
+        views.setImageViewBitmap(R.id.widget_ring, ringBitmap(context, FocusClock.progress(session, task.subtasks, now)))
         views.setViewVisibility(R.id.widget_title_image, View.GONE)
         views.setViewVisibility(R.id.widget_start, View.GONE)
         views.setViewVisibility(R.id.widget_meta, View.GONE)
         views.setViewVisibility(R.id.widget_running_title, View.VISIBLE)
         views.setTextViewText(R.id.widget_running_title, task.title)
-        val remaining = FocusClock.remainingMs(session, now)
-        if (paused) {
+        val remaining = FocusClock.remainingMs(session, task.subtasks, now)
+        if (paused || FocusClock.isWaiting(session, task.subtasks, now)) {
             // Ein angehaltener Chronometer liefe beim nächsten Neuaufbau im Launcher von selbst weg.
             views.setViewVisibility(R.id.widget_timer_paused, View.VISIBLE)
             views.setTextViewText(R.id.widget_timer_paused, FocusClock.format(remaining))

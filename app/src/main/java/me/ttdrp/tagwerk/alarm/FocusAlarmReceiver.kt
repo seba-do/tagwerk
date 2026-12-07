@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import me.ttdrp.tagwerk.data.Store
 import me.ttdrp.tagwerk.model.FocusAlarms
+import me.ttdrp.tagwerk.widget.Widgets
 
 /**
  * Läuft auch bei geschlossener App. Liest den gespeicherten Zustand und schreibt nichts:
@@ -19,10 +20,12 @@ class FocusAlarmReceiver : BroadcastReceiver() {
         val now = System.currentTimeMillis()
         val session = state.focus
         val task = state.tasks.firstOrNull { it.id == session?.taskId }
-        if (session != null && task != null && (intent.action == null || FocusAlarms.missedFinish(session, now))) {
+        if (session != null && task != null && (intent.action == null || FocusAlarms.missedFinish(session, task.subtasks, now))) {
             FocusAlarms.message(session, task, now)?.let(scheduler::show)
         }
         scheduler.scheduleNext(state, now)
         scheduler.refreshLive(state, now)
+        // Der Countdown im Widget zählt selbst und muss stehen bleiben, wenn ein abgelaufener Step aufs Abhaken wartet.
+        Widgets.updateAll(context, state)
     }
 }

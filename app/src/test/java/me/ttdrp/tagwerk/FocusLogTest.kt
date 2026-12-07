@@ -48,19 +48,19 @@ class FocusLogTest {
     fun `Segmente folgen den Steps, Rest kommt hinten dran`() {
         val session = FocusSession("a", startedAtMs = 0, plannedMs = 30 * min)
         val steps = listOf(Subtask(title = "1", minutes = 5), Subtask(title = "x"), Subtask(title = "2", minutes = 10))
-        val track = FocusLive.track(session, steps, 6 * min)
+        val track = FocusLive.track(session, steps, 4 * min)
         assertEquals(listOf(300, 600, 900), track.segments)
         assertEquals(listOf(300, 900), track.points)
-        assertEquals(360, track.progress)
+        assertEquals(240, track.progress)
         assertEquals(1800, track.max)
     }
 
     @Test
     fun `Steps laenger als geplant werden gekappt, Ueberzeit bleibt am Ende`() {
         val session = FocusSession("a", startedAtMs = 0, plannedMs = 10 * min)
-        val track = FocusLive.track(session, listOf(Subtask(title = "1", minutes = 8), Subtask(title = "2", minutes = 8)), 15 * min)
-        assertEquals(listOf(480, 120), track.segments)
-        assertEquals(listOf(480), track.points)
+        val track = FocusLive.track(session, listOf(Subtask(title = "1", minutes = 16)), 15 * min)
+        assertEquals(listOf(600), track.segments)
+        assertTrue(track.points.isEmpty())
         assertEquals(600, track.progress)
     }
 
