@@ -19,8 +19,8 @@ object WidgetRows {
     enum class Tap { TOGGLE, OPEN }
 
     /**
-     * [meta] liefert die zweite Zeile einer Aufgabe oder null. Mit [Tap.TOGGLE] trägt jede Aufgabe einen Haken,
-     * mit [Tap.OPEN] öffnet ein Tipp auf die Zeile die Aufgabe in der App.
+     * [meta] liefert die zweite Zeile einer Aufgabe oder null. Ein Tipp auf die Zeile öffnet die Aufgabe in der App,
+     * mit [Tap.TOGGLE] trägt jede Aufgabe zusätzlich einen Haken.
      */
     fun fill(
         context: Context,
@@ -42,7 +42,7 @@ object WidgetRows {
         RemoteViewsCompat.setRemoteAdapter(context, views, appWidgetId, R.id.widget_list, items.build())
         views.setEmptyView(R.id.widget_list, R.id.widget_list_empty)
         val template: PendingIntent = when (tap) {
-            Tap.TOGGLE -> WidgetIntents.toggleDoneTemplate(context)
+            Tap.TOGGLE -> WidgetIntents.tapTemplate(context)
             Tap.OPEN -> WidgetIntents.openTaskTemplate(context)
         }
         views.setPendingIntentTemplate(R.id.widget_list, template)
@@ -66,6 +66,7 @@ object WidgetRows {
                 views.setViewVisibility(R.id.widget_row_check, View.VISIBLE)
                 views.setImageViewResource(R.id.widget_row_check, if (task.isDone) R.drawable.widget_check_done else R.drawable.widget_check_open)
                 views.setOnClickFillInIntent(R.id.widget_row_check, WidgetIntents.fillInToggle(task.id))
+                views.setOnClickFillInIntent(R.id.widget_row, WidgetIntents.fillInOpen(task.id))
             }
             Tap.OPEN -> {
                 views.setViewVisibility(R.id.widget_row_check, View.GONE)

@@ -120,6 +120,14 @@
         <receiver
             android:name=".widget.WidgetActionReceiver"
             android:exported="false" />
+        <!-- Ohne Fenster: nimmt Tipps auf Listenzeilen an, hakt ab oder öffnet die Aufgabe. -->
+        <activity
+            android:name=".widget.WidgetTapActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity
             android:name=".widget.ListWidgetConfigActivity"
             android:exported="true"

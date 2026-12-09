@@ -77,13 +77,16 @@ object WidgetIntents {
         IMMUTABLE,
     )
 
-    /** Vorlage für das Abhaken in einer Liste. Die Zeile ergänzt die Aufgabe über [fillInTask]. */
-    fun toggleDoneTemplate(context: Context): PendingIntent = PendingIntent.getBroadcast(
+    /**
+     * Vorlage für Listen mit Haken. Eine Collection kennt nur eine Vorlage, deshalb läuft Abhaken und Öffnen
+     * über [WidgetTapActivity]. Ohne eigene Action übernimmt die Vorlage die Action des Fill-ins.
+     */
+    fun tapTemplate(context: Context): PendingIntent = PendingIntent.getActivity(
         context,
         0,
-        Intent(context, WidgetActionReceiver::class.java)
-            .setAction(WidgetActions.ACTION_TOGGLE_DONE)
-            .setData(Uri.parse("tagwerk://widget/template/done")),
+        Intent(context, WidgetTapActivity::class.java)
+            .setData(Uri.parse("tagwerk://widget/template/tap"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
         MUTABLE,
     )
 
@@ -97,9 +100,19 @@ object WidgetIntents {
         MUTABLE,
     )
 
-    fun fillInToggle(taskId: String): Intent = Intent().putExtra(WidgetActions.EXTRA_TASK_ID, taskId)
+    fun fillInToggle(taskId: String): Intent = Intent()
+        .setAction(WidgetActions.ACTION_TOGGLE_DONE)
+        .putExtra(WidgetActions.EXTRA_TASK_ID, taskId)
 
-    fun fillInOpen(taskId: String): Intent = Intent().putExtra(TaskReminderScheduler.EXTRA_OPEN_TASK, taskId)
+    fun fillInOpen(taskId: String): Intent = Intent()
+        .setAction(WidgetTapActivity.ACTION_OPEN_TASK)
+        .putExtra(TaskReminderScheduler.EXTRA_OPEN_TASK, taskId)
+
+    /** Öffnet die Aufgabe in der App, aus [WidgetTapActivity] heraus. */
+    fun openTaskIntent(context: Context, taskId: String): Intent = Intent(context, MainActivity::class.java)
+        .setData(Uri.parse("tagwerk://widget/task/${Uri.encode(taskId)}"))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        .putExtra(TaskReminderScheduler.EXTRA_OPEN_TASK, taskId)
 
     private fun activity(context: Context, path: String, extras: (Intent) -> Unit): PendingIntent = PendingIntent.getActivity(
         context,
