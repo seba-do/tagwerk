@@ -5,7 +5,7 @@ widget_small_description | Shows the running focus timer or starts today's next 
 widget_wide_label | Tagwerk: Focus with steps | Tagwerk: Fokus mit Schritten
 widget_wide_description | The focus widget, placed wide: timer or next task together with its steps to check off. | Das Fokus-Widget in breit: Timer oder nächste Aufgabe zusammen mit ihren Schritten zum Abhaken.
 widget_day_label | Tagwerk: Today | Tagwerk: Heute
-widget_day_description | Today's tasks at a glance. Wider, grouped by time of day and ready to check off. | Die Aufgaben von heute auf einen Blick. Breiter gezogen nach Tageszeit gruppiert und zum Abhaken.
+widget_day_description | Today's tasks at a glance. Wider, grouped by time of day with your calendar events and ready to check off. | Die Aufgaben von heute auf einen Blick. Breiter gezogen nach Tageszeit gruppiert, mit deinen Terminen und zum Abhaken.
 widget_list_label | Tagwerk: List | Tagwerk: Liste
 widget_list_description | The open to-dos of one list. Wider, sorted by priority and ready to check off. | Die offenen To-dos einer Liste. Breiter gezogen nach Priorität sortiert und zum Abhaken.
 

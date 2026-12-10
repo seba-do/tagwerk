@@ -28,6 +28,7 @@ import me.ttdrp.tagwerk.ai.ProposedTask
 import me.ttdrp.tagwerk.ai.Proposals
 import me.ttdrp.tagwerk.ai.SecretStore
 import me.ttdrp.tagwerk.ai.SuggestedItem
+import me.ttdrp.tagwerk.calendar.CalendarSettings
 import me.ttdrp.tagwerk.calendar.DeviceCalendar
 import me.ttdrp.tagwerk.data.Store
 import me.ttdrp.tagwerk.model.AppState
@@ -62,6 +63,7 @@ import me.ttdrp.tagwerk.model.TodoList
 import me.ttdrp.tagwerk.model.WrapUpSettings
 import me.ttdrp.tagwerk.model.newId
 import me.ttdrp.tagwerk.model.str
+import me.ttdrp.tagwerk.widget.Widgets
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -135,6 +137,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val openNew: StateFlow<Task?> = _openNew
 
     private val deviceCalendar = DeviceCalendar(app)
+    private val calendarSettings = CalendarSettings(app)
     private val _calendarUi = MutableStateFlow(CalendarUi())
     val calendarUi: StateFlow<CalendarUi> = _calendarUi
     private val _calendarVersion = MutableStateFlow(0)
@@ -425,10 +428,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Liest Kalender neu ein, auch nach der Rückkehr aus den Android-Einstellungen. */
     fun refreshCalendars(): Job = viewModelScope.launch {
         val permitted = deviceCalendar.hasPermission()
-        val connected = prefs.getBoolean("calendar_connected", false)
+        val connected = calendarSettings.connected
         val calendars = if (permitted && connected) withContext(Dispatchers.IO) { deviceCalendar.calendars() } else emptyList()
-        _calendarUi.value = CalendarUi(connected, permitted, calendars, hiddenCalendars())
+        _calendarUi.value = CalendarUi(connected, permitted, calendars, calendarSettings.hidden)
         _calendarVersion.value += 1
+        // Das Tages-Widget zeigt dieselben Termine: Verbinden, Ausblenden und Sync ziehen dort nach.
+        Widgets.updateAll(getApplication(), store.state.value)
         reconcileEventPreps()
         if (permitted && calendarChanges == null) {
             calendarChanges = viewModelScope.launch { deviceCalendar.changes().conflate().collect { refreshCalendars() } }
@@ -436,18 +441,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun connectCalendar() {
-        prefs.edit().putBoolean("calendar_connected", true).apply()
+        calendarSettings.connected = true
         refreshCalendars()
     }
 
     fun disconnectCalendar() {
-        prefs.edit().putBoolean("calendar_connected", false).apply()
+        calendarSettings.connected = false
         refreshCalendars()
     }
 
     fun setCalendarVisible(id: Long, visible: Boolean) {
-        val hidden = hiddenCalendars().let { if (visible) it - id else it + id }
-        prefs.edit().putStringSet("calendar_hidden", hidden.map(Long::toString).toSet()).apply()
+        calendarSettings.hidden = calendarSettings.hidden.let { if (visible) it - id else it + id }
         refreshCalendars()
     }
 
@@ -468,7 +472,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val preps = state.value.eventPreps
         if (preps.isEmpty()) return@launch
         val now = System.currentTimeMillis()
-        val readable = prefs.getBoolean("calendar_connected", false) && deviceCalendar.hasPermission()
+        val readable = calendarSettings.connected && deviceCalendar.hasPermission()
         val seen = EventPrepLogic.window(preps, now)?.takeIf { readable }?.let { range ->
             withContext(Dispatchers.IO) { deviceCalendar.prepSnapshot(range) }
         }
@@ -498,9 +502,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun dropPrep(prep: EventPrep) = store.update { s -> s.copy(eventPreps = s.eventPreps.filterNot { it.key == prep.key }) }
-
-    private fun hiddenCalendars(): Set<Long> =
-        prefs.getStringSet("calendar_hidden", emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
 
     // ---- Einstellungen ----
 

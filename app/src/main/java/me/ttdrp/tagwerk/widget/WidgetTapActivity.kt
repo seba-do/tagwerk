@@ -16,6 +16,7 @@ class WidgetTapActivity : Activity() {
             ACTION_OPEN_TASK -> intent.getStringExtra(TaskReminderScheduler.EXTRA_OPEN_TASK)?.let {
                 startActivity(WidgetIntents.openTaskIntent(this, it))
             }
+            ACTION_OPEN_APP -> startActivity(WidgetIntents.openAppIntent(this))
         }
         // Theme.NoDisplay verlangt finish() vor onResume.
         finish()
@@ -23,5 +24,6 @@ class WidgetTapActivity : Activity() {
 
     companion object {
         const val ACTION_OPEN_TASK = "me.ttdrp.tagwerk.widget.OPEN_TASK"
+        const val ACTION_OPEN_APP = "me.ttdrp.tagwerk.widget.OPEN_APP"
     }
 }

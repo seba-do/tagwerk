@@ -22,15 +22,13 @@ object WidgetIntents {
     /** Vorlagen für Listen-Einträge werden je Zeile ergänzt und müssen deshalb veränderlich sein. */
     private const val MUTABLE = PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
-    fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
-        context,
-        0,
-        Intent(context, MainActivity::class.java)
-            .setAction(Intent.ACTION_MAIN)
-            .addCategory(Intent.CATEGORY_LAUNCHER)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        IMMUTABLE,
-    )
+    fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(context, 0, openAppIntent(context), IMMUTABLE)
+
+    /** Holt die App nach vorn, wie das Symbol im Launcher. */
+    fun openAppIntent(context: Context): Intent = Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     fun openFocus(context: Context) = activity(context, "focus") { it.putExtra(FocusAlarmScheduler.EXTRA_OPEN_FOCUS, true) }
 
@@ -103,6 +101,9 @@ object WidgetIntents {
     fun fillInToggle(taskId: String): Intent = Intent()
         .setAction(WidgetActions.ACTION_TOGGLE_DONE)
         .putExtra(WidgetActions.EXTRA_TASK_ID, taskId)
+
+    /** Termin im Tages-Widget: öffnet die App über [WidgetTapActivity]. */
+    fun fillInOpenApp(): Intent = Intent().setAction(WidgetTapActivity.ACTION_OPEN_APP)
 
     fun fillInOpen(taskId: String): Intent = Intent()
         .setAction(WidgetTapActivity.ACTION_OPEN_TASK)

@@ -16,10 +16,11 @@ object WidgetContent {
 
     data class Bubbles(val shown: List<Task>, val overflow: Int)
 
-    /** Eine Zeile einer Widget-Liste: Überschrift einer Gruppe oder eine Aufgabe. */
+    /** Eine Zeile einer Widget-Liste: Überschrift einer Gruppe, eine Aufgabe oder ein Termin. */
     sealed interface Row {
         data class Header(val title: String) : Row
         data class Item(val task: Task) : Row
+        data class Event(val event: CalendarEvent) : Row
     }
 
     /** Die geplanten Aufgaben des Tages, Serien als Instanz des Tages aufgelöst, wie in der App. */
@@ -34,6 +35,34 @@ object WidgetContent {
             inPart.takeIf { it.isNotEmpty() }?.let { Group(part, it) }
         }
     }
+
+    /**
+     * Aufgaben und Termine des Tages nach Tageszeit, innerhalb einer Tageszeit nach Uhrzeit wie in der App
+     * ([groupDayEntries]). Leere Tageszeiten fallen weg, "Jederzeit" steht am Ende.
+     */
+    fun dayRows(tasks: List<Task>, events: List<CalendarEvent>, today: LocalDate, zone: ZoneId, title: (Daypart) -> String): List<Row> {
+        val sections = groupDayEntries(tasks, events, today, zone).associateBy { it.part }
+        return DAYPART_ORDER.flatMap { part ->
+            val entries = sections[part]?.entries.orEmpty()
+            if (entries.isEmpty()) {
+                emptyList()
+            } else {
+                listOf(Row.Header(title(part))) + entries.map {
+                    when (it) {
+                        is TaskEntry -> Row.Item(it.task)
+                        is EventEntry -> Row.Event(it.event)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Ende des nächsten Termins, der noch läuft: Dann wird er im Widget blass. Null ohne solchen Termin. */
+    fun nextEventEndMs(events: List<CalendarEvent>, nowMs: Long): Long? =
+        events.filter { !it.allDay && it.endMs > nowMs }.minOfOrNull { it.endMs }
+
+    /** Vorbei ist ein Termin mit Uhrzeit, sobald er endet. Ganztägige bleiben den Tag über stehen. */
+    fun isPast(event: CalendarEvent, nowMs: Long): Boolean = !event.allDay && event.endMs <= nowMs
 
     /** Die offenen Aufgaben des Tages in der Reihenfolge, in der das Widget sie zeigt. */
     fun openToday(state: AppState, today: LocalDate, zone: ZoneId): List<Task> =
