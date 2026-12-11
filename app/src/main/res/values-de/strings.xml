@@ -8,7 +8,7 @@
     <string name="widget_wide_label">Tagwerk: Fokus mit Schritten</string>
     <string name="widget_wide_description">Das Fokus-Widget in breit: Timer oder nächste Aufgabe zusammen mit ihren Schritten zum Abhaken.</string>
     <string name="widget_day_label">Tagwerk: Heute</string>
-    <string name="widget_day_description">Die Aufgaben von heute auf einen Blick. Breiter gezogen nach Tageszeit gruppiert und zum Abhaken.</string>
+    <string name="widget_day_description">Die Aufgaben von heute auf einen Blick. Breiter gezogen nach Tageszeit gruppiert, mit deinen Terminen und zum Abhaken.</string>
     <string name="widget_list_label">Tagwerk: Liste</string>
     <string name="widget_list_description">Die offenen To-dos einer Liste. Breiter gezogen nach Priorität sortiert und zum Abhaken.</string>
     <!-- Model -->

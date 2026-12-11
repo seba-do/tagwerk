@@ -8,7 +8,7 @@
     <string name="widget_wide_label">Tagwerk: Focus with steps</string>
     <string name="widget_wide_description">The focus widget, placed wide: timer or next task together with its steps to check off.</string>
     <string name="widget_day_label">Tagwerk: Today</string>
-    <string name="widget_day_description">Today\'s tasks at a glance. Wider, grouped by time of day and ready to check off.</string>
+    <string name="widget_day_description">Today\'s tasks at a glance. Wider, grouped by time of day with your calendar events and ready to check off.</string>
     <string name="widget_list_label">Tagwerk: List</string>
     <string name="widget_list_description">The open to-dos of one list. Wider, sorted by priority and ready to check off.</string>
     <!-- Model -->

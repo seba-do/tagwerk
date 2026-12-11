@@ -120,6 +120,14 @@
         <receiver
             android:name=".widget.WidgetActionReceiver"
             android:exported="false" />
+        <!-- Ohne Fenster: nimmt Tipps auf Listenzeilen an, hakt ab oder öffnet die Aufgabe. -->
+        <activity
+            android:name=".widget.WidgetTapActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity
             android:name=".widget.ListWidgetConfigActivity"
             android:exported="true"
@@ -130,5 +138,10 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+        <!-- Liest die Termine des Tages-Widgets nach, wenn sich der Kalender ändert. -->
+        <service
+            android:name=".widget.CalendarChangeJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

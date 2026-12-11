@@ -6,6 +6,8 @@ import android.view.View
 import android.widget.RemoteViews
 import me.ttdrp.tagwerk.R
 import me.ttdrp.tagwerk.model.AppState
+import me.ttdrp.tagwerk.model.CalendarEvent
+import me.ttdrp.tagwerk.model.CalendarEvents
 import me.ttdrp.tagwerk.model.Task
 import me.ttdrp.tagwerk.model.WidgetContent
 import me.ttdrp.tagwerk.ui.formatMinutes
@@ -14,7 +16,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Das Widget "Heute": klein Wochentag und Bläschen, breit die Aufgaben nach Tageszeit zum Abhaken. */
+/** Das Widget "Heute": klein Wochentag und Bläschen, breit Aufgaben und Termine nach Tageszeit, Aufgaben zum Abhaken. */
 object DayWidgetRenderer {
     private class Bubble(val root: Int, val circle: Int, val emoji: Int)
 
@@ -31,10 +33,19 @@ object DayWidgetRenderer {
     private const val EMOJI_SP = 16f
     private const val MORE_SP = 12f
 
-    fun update(context: Context, manager: AppWidgetManager, ids: IntArray, state: AppState, today: LocalDate, zone: ZoneId) {
+    fun update(
+        context: Context,
+        manager: AppWidgetManager,
+        ids: IntArray,
+        state: AppState,
+        today: LocalDate,
+        zone: ZoneId,
+        events: List<CalendarEvent>,
+    ) {
         if (ids.isEmpty()) return
         val open = WidgetContent.openToday(state, today, zone)
-        val rows = WidgetContent.rows(WidgetContent.byDaypart(WidgetContent.todayTasks(state, today), today, zone)) { it.label }
+        // Termine nur in der breiten Liste, die Bläschen im kleinen Widget bleiben den Aufgaben vorbehalten.
+        val rows = WidgetContent.dayRows(WidgetContent.todayTasks(state, today), events, today, zone) { it.label }
         ids.forEach { id ->
             manager.updateAppWidget(
                 id,
@@ -43,7 +54,7 @@ object DayWidgetRenderer {
                     id,
                     defaultWide = false,
                     small = { small(context, today, open) },
-                    wide = { wide(context, id, today, rows) },
+                    wide = { wide(context, id, today, zone, rows) },
                 ),
             )
         }
@@ -80,13 +91,20 @@ object DayWidgetRenderer {
         return views
     }
 
-    private fun wide(context: Context, id: Int, today: LocalDate, rows: List<WidgetContent.Row>): RemoteViews {
+    private fun wide(context: Context, id: Int, today: LocalDate, zone: ZoneId, rows: List<WidgetContent.Row>): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_day_list)
         views.setOnClickPendingIntent(R.id.widget_root, WidgetIntents.openApp(context))
         val title = today.format(DateTimeFormatter.ofPattern(context.getString(R.string.widget_day_header_pattern), Locale.getDefault()))
         views.setTextViewText(R.id.widget_day_title, title)
         views.setOnClickPendingIntent(R.id.widget_add, WidgetIntents.newPlanTask(context))
-        WidgetRows.fill(context, views, id, rows, WidgetRows.Tap.TOGGLE) { WidgetContent.timeLabel(it, ::formatMinutes) }
+        WidgetRows.fill(
+            context,
+            views,
+            id,
+            rows,
+            WidgetRows.Tap.TOGGLE,
+            eventMeta = { CalendarEvents.timeLabel(it, today, zone) },
+        ) { WidgetContent.timeLabel(it, ::formatMinutes) }
         return views
     }
 }
