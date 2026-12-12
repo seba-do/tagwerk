@@ -45,6 +45,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -196,7 +197,8 @@ fun PlanScreen(
             }
             // Ab dem späten Nachmittag lässt sich der Tag auch ohne Meldung abschließen.
             if (day == today && java.time.LocalTime.now().hour >= WRAP_UP_FROM_HOUR) {
-                PillLabel(str(R.string.wrapup_button), onClick = { vm.requestOpenWrapUp() })
+                // Als rundes Icon statt Text-Pill: mit Text wurde die Leiste zu breit und der Plus-Button gequetscht.
+                RoundIconButton(Icons.Outlined.Bedtime, str(R.string.wrapup_button), onClick = { vm.requestOpenWrapUp() })
             }
             RoundIconButton(Icons.Outlined.Insights, str(R.string.insights_open), onOpenInsights)
             RoundIconButton(Icons.Outlined.Settings, str(R.string.settings), onOpenSettings)
