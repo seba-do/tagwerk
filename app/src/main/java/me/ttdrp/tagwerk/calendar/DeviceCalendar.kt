@@ -81,6 +81,18 @@ class DeviceCalendar(context: Context) {
         }.getOrNull()
     }
 
+    /**
+     * Termine der Aufgaben-Kalender im Zeitraum, ohne abgesagte. Ausblenden gilt hier nicht: Die Markierung zählt.
+     * Null, wenn der Kalender nicht gelesen werden kann. Dann darf der Abgleich nichts löschen.
+     */
+    fun taskEvents(range: LongRange, calendars: Set<Long>): List<CalendarEvent>? {
+        if (!hasPermission()) return null
+        if (calendars.isEmpty()) return emptyList()
+        return runCatching {
+            instances(range.first, range.last).filter { it.calendarId in calendars && !it.declined }.map { it.event }
+        }.getOrNull()
+    }
+
     private class Row(val event: CalendarEvent, val calendarId: Long, val declined: Boolean)
 
     /** Abgesagte Termine fallen hier schon raus. Fehlt einer Exception die UID, kommt die der Serie dazu. */

@@ -14,7 +14,16 @@ class CalendarSettings(context: Context) {
         get() = prefs.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
         set(value) = prefs.edit().putStringSet(KEY_HIDDEN, value.map(Long::toString).toSet()).apply()
 
+    /** Kalender, deren Termine als Aufgaben in den Plan kommen statt als Termin-Karten. */
+    var taskCalendars: Set<Long>
+        get() = prefs.getStringSet(KEY_TASKS, emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+        set(value) = prefs.edit().putStringSet(KEY_TASKS, value.map(Long::toString).toSet()).apply()
+
+    /** Was als Termin-Karte erscheint: Ausgeblendetes nicht und Aufgaben-Kalender auch nicht, die sind schon Aufgaben. */
+    val notShownAsEvents: Set<Long> get() = hidden + taskCalendars
+
     private companion object {
+        const val KEY_TASKS = "calendar_tasks"
         const val KEY_CONNECTED = "calendar_connected"
         const val KEY_HIDDEN = "calendar_hidden"
     }

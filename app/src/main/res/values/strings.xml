@@ -330,6 +330,8 @@
     <string name="settings_connect_calendar">Connect calendar</string>
     <string name="settings_allow_in_android">Allow in Android</string>
     <string name="settings_calendar_hint">Shows events from this device\'s calendars in the plan, for example from your Google account. Events are only read, never stored and never sent to the AI.</string>
+    <string name="settings_task_calendars">Events as tasks</string>
+    <string name="settings_task_calendars_hint">Events from these calendars become tasks in your plan, with steps, focus and check-off. Changes in the calendar carry over, done stays in Tagwerk. Unlike other events, they are stored in Tagwerk and, like all tasks, shared with the assistant when you use it.</string>
     <string name="settings_app">App settings</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_fireworks">Fireworks</string>

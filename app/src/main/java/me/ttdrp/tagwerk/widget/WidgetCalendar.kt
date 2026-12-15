@@ -40,11 +40,11 @@ object WidgetCalendar {
         }
     }
 
-    /** Wie in der App: nur mit Verbindung und Berechtigung, ohne ausgeblendete Kalender. Fehler zählen als keine Termine. */
+    /** Wie in der App: nur mit Verbindung und Berechtigung, ohne ausgeblendete Kalender und ohne Aufgaben-Kalender. Fehler zählen als keine Termine. */
     private fun read(context: Context, day: LocalDate, zone: ZoneId): List<CalendarEvent> {
         val settings = CalendarSettings(context)
         if (!settings.connected) return emptyList()
-        return runCatching { DeviceCalendar(context).events(day, zone, settings.hidden) }.getOrDefault(emptyList())
+        return runCatching { DeviceCalendar(context).events(day, zone, settings.notShownAsEvents) }.getOrDefault(emptyList())
     }
 
     /**

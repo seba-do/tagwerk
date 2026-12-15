@@ -330,6 +330,8 @@
     <string name="settings_connect_calendar">Kalender verbinden</string>
     <string name="settings_allow_in_android">In Android erlauben</string>
     <string name="settings_calendar_hint">Zeigt Termine aus den Kalendern dieses Geräts im Plan, zum Beispiel aus deinem Google-Konto. Termine werden nur gelesen, nicht gespeichert und nicht an die KI geschickt.</string>
+    <string name="settings_task_calendars">Termine als Aufgaben</string>
+    <string name="settings_task_calendars_hint">Termine aus diesen Kalendern werden zu Aufgaben im Plan, mit Steps, Fokus und Abhaken. Änderungen im Kalender ziehen nach, Erledigt bleibt in Tagwerk. Anders als andere Termine werden sie dafür in Tagwerk gespeichert und wie alle Aufgaben an den Assistenten geschickt, wenn du ihn nutzt.</string>
     <string name="settings_app">App-Einstellungen</string>
     <string name="settings_sounds">Töne</string>
     <string name="settings_fireworks">Feuerwerk</string>

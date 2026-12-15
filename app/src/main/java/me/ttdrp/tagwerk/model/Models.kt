@@ -76,6 +76,8 @@ data class Task(
     val exceptions: List<Long> = emptyList(),
     /** Wie oft die Aufgabe schon auf einen späteren Tag übertragen wurde. */
     val carriedCount: Int = 0,
+    /** Kommt aus einem Aufgaben-Kalender, siehe [CalendarTasks]. */
+    val calendar: CalendarLink? = null,
 ) {
     val isDone: Boolean get() = doneAtMs != null
 
@@ -147,4 +149,6 @@ data class AppState(
     val dayLogs: List<DayLog> = emptyList(),
     val templates: List<TaskTemplate> = emptyList(),
     val eventPreps: List<EventPrep> = emptyList(),
+    /** Termine aus Aufgaben-Kalendern, deren Aufgabe gelöscht wurde: Sie kommen nicht wieder. */
+    val dismissedCalendarTasks: List<DismissedCalendarTask> = emptyList(),
 )
