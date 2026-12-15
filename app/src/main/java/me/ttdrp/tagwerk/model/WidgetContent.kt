@@ -9,8 +9,8 @@ object WidgetContent {
     const val MAX_BUBBLES = 7
     private const val MINUTES_PER_DAY = 24 * 60
 
-    /** In den Widgets steht "Jederzeit" am Ende, nach den festen Tageszeiten. */
-    val DAYPART_ORDER = listOf(Daypart.MORNING, Daypart.AFTERNOON, Daypart.EVENING, Daypart.ANYTIME)
+    /** Reihenfolge wie in der App ([groupDayEntries]): "Jederzeit" oben, dann die festen Tageszeiten. */
+    val DAYPART_ORDER = Daypart.entries.toList()
 
     data class Group<K>(val key: K, val tasks: List<Task>)
 
@@ -38,7 +38,7 @@ object WidgetContent {
 
     /**
      * Aufgaben und Termine des Tages nach Tageszeit, innerhalb einer Tageszeit nach Uhrzeit wie in der App
-     * ([groupDayEntries]). Leere Tageszeiten fallen weg, "Jederzeit" steht am Ende.
+     * ([groupDayEntries]). Leere Tageszeiten fallen weg, "Jederzeit" steht wie in der App oben.
      */
     fun dayRows(tasks: List<Task>, events: List<CalendarEvent>, today: LocalDate, zone: ZoneId, title: (Daypart) -> String): List<Row> {
         val sections = groupDayEntries(tasks, events, today, zone).associateBy { it.part }
