@@ -48,10 +48,10 @@ class WidgetContentTest {
     // ---- Gruppierung nach Tageszeit ----
 
     @Test
-    fun daypartsRunMorningToEveningWithAnytimeLast() {
+    fun daypartsStartWithAnytimeLikeTheApp() {
         val tasks = listOf(plan("any"), plan("eve", Daypart.EVENING), plan("morn", Daypart.MORNING), plan("noon", Daypart.AFTERNOON))
         val groups = WidgetContent.byDaypart(tasks, day, zone)
-        assertEquals(listOf(Daypart.MORNING, Daypart.AFTERNOON, Daypart.EVENING, Daypart.ANYTIME), groups.map { it.key })
+        assertEquals(listOf(Daypart.ANYTIME, Daypart.MORNING, Daypart.AFTERNOON, Daypart.EVENING), groups.map { it.key })
     }
 
     @Test
@@ -86,7 +86,7 @@ class WidgetContentTest {
     @Test
     fun openTodayDropsDoneTasks() {
         val state = AppState(tasks = listOf(plan("a", Daypart.MORNING), plan("b", Daypart.MORNING, done = true), plan("c")))
-        assertEquals(listOf("a", "c"), WidgetContent.openToday(state, day, zone).map { it.id })
+        assertEquals(listOf("c", "a"), WidgetContent.openToday(state, day, zone).map { it.id })
     }
 
     @Test
@@ -94,7 +94,7 @@ class WidgetContentTest {
         val groups = WidgetContent.byDaypart(listOf(plan("a", Daypart.MORNING), plan("b")), day, zone)
         val rows = WidgetContent.rows(groups) { it.label }
         assertEquals(
-            listOf(Row.Header("Morning"), Row.Item(groups[0].tasks[0]), Row.Header("Anytime"), Row.Item(groups[1].tasks[0])),
+            listOf(Row.Header("Anytime"), Row.Item(groups[0].tasks[0]), Row.Header("Morning"), Row.Item(groups[1].tasks[0])),
             rows,
         )
     }
@@ -226,7 +226,7 @@ class WidgetContentTest {
     fun eventsSitBetweenTasksByTimeOfDay() {
         val tasks = listOf(plan("early", start = 8 * 60), plan("late", start = 11 * 60), plan("any"))
         val rows = WidgetContent.dayRows(tasks, listOf(event(1, 9)), day, zone) { it.name }
-        assertEquals(listOf("#MORNING", "early", "e1", "late", "#ANYTIME", "any"), shape(rows))
+        assertEquals(listOf("#ANYTIME", "any", "#MORNING", "early", "e1", "late"), shape(rows))
     }
 
     @Test
