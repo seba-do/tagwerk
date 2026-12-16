@@ -54,9 +54,11 @@ import me.ttdrp.tagwerk.model.DayLog
 import me.ttdrp.tagwerk.model.DayLogs
 import me.ttdrp.tagwerk.model.EventPrep
 import me.ttdrp.tagwerk.model.Task
+import me.ttdrp.tagwerk.model.WrapUp
 import me.ttdrp.tagwerk.model.str
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -240,8 +242,12 @@ fun CarryActions(task: Task, vm: AppViewModel, onDismiss: () -> Unit) {
 fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit, onOpenInsights: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    val today = LocalDate.now()
+    // Nach Mitternacht (bis WrapUp.NIGHT_CUTOFF_HOUR) bewertet der Abschluss noch den Vortag;
+    // Offenes wandert dann auf das aktuelle Datum, also "heute" statt "morgen".
+    val now = LocalDateTime.now()
+    val today = WrapUp.reviewDay(now)
     val tomorrow = today.plusDays(1)
+    val afterMidnight = tomorrow == now.toLocalDate()
     val open = CarryOver.openOn(state.tasks, today)
     val routines = CarryOver.openRoutinesOn(state.tasks, today)
     val summary = CarryOver.summary(state.tasks, today)
@@ -307,14 +313,14 @@ fun WrapUpSheet(state: AppState, vm: AppViewModel, onDismiss: () -> Unit, onOpen
                 Row(Modifier.padding(top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle(str(R.string.wrapup_open_header), Modifier.weight(1f))
                     if (open.size > 1) {
-                        PillLabel(str(R.string.carry_all_tomorrow), tight = true, onClick = { vm.carryAllTo(open, tomorrow) })
+                        PillLabel(str(if (afterMidnight) R.string.carry_all_today else R.string.carry_all_tomorrow), tight = true, onClick = { vm.carryAllTo(open, tomorrow) })
                     }
                 }
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(open, key = { it.id }) { task ->
                         CarryRow(
                             task = task,
-                            primaryLabel = str(R.string.carry_tomorrow),
+                            primaryLabel = str(if (afterMidnight) R.string.today else R.string.carry_tomorrow),
                             onPrimary = { vm.carryTo(task, tomorrow) },
                             onMore = { moreFor = task },
                             showOrigin = false,
