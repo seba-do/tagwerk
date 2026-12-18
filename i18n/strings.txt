@@ -343,6 +343,8 @@ settings_disconnect_calendar | Disconnect calendar | Kalender trennen
 settings_connect_calendar | Connect calendar | Kalender verbinden
 settings_allow_in_android | Allow in Android | In Android erlauben
 settings_calendar_hint | Shows events from this device's calendars in the plan, for example from your Google account. Events are only read, never stored and never sent to the AI. | Zeigt Termine aus den Kalendern dieses Geräts im Plan, zum Beispiel aus deinem Google-Konto. Termine werden nur gelesen, nicht gespeichert und nicht an die KI geschickt.
+settings_task_calendars | Events as tasks | Termine als Aufgaben
+settings_task_calendars_hint | Events from these calendars become tasks in your plan, with steps, focus and check-off. Changes in the calendar carry over, done stays in Tagwerk. Unlike other events, they are stored in Tagwerk and, like all tasks, shared with the assistant when you use it. | Termine aus diesen Kalendern werden zu Aufgaben im Plan, mit Steps, Fokus und Abhaken. Änderungen im Kalender ziehen nach, Erledigt bleibt in Tagwerk. Anders als andere Termine werden sie dafür in Tagwerk gespeichert und wie alle Aufgaben an den Assistenten geschickt, wenn du ihn nutzt.
 settings_app | App settings | App-Einstellungen
 settings_sounds | Sounds | Töne
 settings_fireworks | Fireworks | Feuerwerk

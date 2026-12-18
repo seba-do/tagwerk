@@ -12,8 +12,8 @@ android {
         applicationId = "me.ttdrp.tagwerk"
         minSdk = 28
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.3.3"
+        versionCode = 9
+        versionName = "0.4.2"
     }
 
     signingConfigs {

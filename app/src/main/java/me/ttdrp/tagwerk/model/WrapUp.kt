@@ -2,6 +2,7 @@ package me.ttdrp.tagwerk.model
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 /** [minuteOfDay] ist die Uhrzeit der abendlichen Meldung, [autoCarry] schiebt Liegengebliebenes ohne Rückfrage. */
@@ -13,6 +14,13 @@ data class WrapUpSettings(
 
 /** Wann sich der Tagesabschluss meldet und ob es überhaupt etwas abzuschließen gibt. */
 object WrapUp {
+    /** Bis zu dieser Stunde gehört ein Abschluss noch zum Vortag: wer nach Mitternacht abschließt, meint den Tag davor. */
+    const val NIGHT_CUTOFF_HOUR = 4
+
+    /** Der Tag, den ein Abschluss zum Zeitpunkt [now] bewertet. */
+    fun reviewDay(now: LocalDateTime): LocalDate =
+        if (now.hour < NIGHT_CUTOFF_HOUR) now.toLocalDate().minusDays(1) else now.toLocalDate()
+
     /** Der nächste Zeitpunkt nach [nowMs], an dem die Meldung kommen soll. */
     fun nextAtMs(settings: WrapUpSettings, zone: ZoneId, nowMs: Long): Long? {
         if (!settings.reminder) return null

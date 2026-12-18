@@ -33,6 +33,7 @@ import me.ttdrp.tagwerk.calendar.DeviceCalendar
 import me.ttdrp.tagwerk.data.Store
 import me.ttdrp.tagwerk.model.AppState
 import me.ttdrp.tagwerk.model.CalendarEvent
+import me.ttdrp.tagwerk.model.CalendarTasks
 import me.ttdrp.tagwerk.model.CarryOver
 import me.ttdrp.tagwerk.model.DayLog
 import me.ttdrp.tagwerk.model.DayLogs
@@ -74,6 +75,8 @@ data class CalendarUi(
     val permitted: Boolean = false,
     val calendars: List<DeviceCalendarInfo> = emptyList(),
     val hidden: Set<Long> = emptySet(),
+    /** Kalender, deren Termine als Aufgaben in den Plan kommen. */
+    val taskCalendars: Set<Long> = emptySet(),
 )
 
 data class ChatEntry(
@@ -224,6 +227,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val pruned = Insights.prune(state.value, LocalDate.now(), ZoneId.systemDefault())
         if (pruned !== state.value) store.update { Insights.prune(it, LocalDate.now(), ZoneId.systemDefault()) }
         reconcileEventPreps()
+        syncCalendarTasks()
     }
 
     private fun carryAutomatically() {
@@ -250,7 +254,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deleteTask(id: String) = store.update { s ->
-        s.copy(tasks = s.tasks.filterNot { it.id == id }, focus = s.focus?.takeUnless { it.taskId == id })
+        val deleted = s.tasks.firstOrNull { it.id == id }
+        val dismissed = deleted?.let { CalendarTasks.dismiss(s, it) } ?: s
+        dismissed.copy(tasks = s.tasks.filterNot { it.id == id }, focus = s.focus?.takeUnless { it.taskId == id })
     }
 
     fun deleteWithUndo(task: Task) {
@@ -264,7 +270,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         store.update { s ->
             val tasks = s.tasks.toMutableList()
             tasks.add(undo.index.coerceAtMost(tasks.size), undo.task)
-            s.copy(tasks = tasks)
+            val key = undo.task.calendar?.key
+            s.copy(tasks = tasks, dismissedCalendarTasks = s.dismissedCalendarTasks.filterNot { it.key == key })
         }
         _undo.value = null
     }
@@ -430,11 +437,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val permitted = deviceCalendar.hasPermission()
         val connected = calendarSettings.connected
         val calendars = if (permitted && connected) withContext(Dispatchers.IO) { deviceCalendar.calendars() } else emptyList()
-        _calendarUi.value = CalendarUi(connected, permitted, calendars, calendarSettings.hidden)
+        _calendarUi.value = CalendarUi(connected, permitted, calendars, calendarSettings.hidden, calendarSettings.taskCalendars)
         _calendarVersion.value += 1
         // Das Tages-Widget zeigt dieselben Termine: Verbinden, Ausblenden und Sync ziehen dort nach.
         Widgets.updateAll(getApplication(), store.state.value)
         reconcileEventPreps()
+        syncCalendarTasks()
         if (permitted && calendarChanges == null) {
             calendarChanges = viewModelScope.launch { deviceCalendar.changes().conflate().collect { refreshCalendars() } }
         }
@@ -455,11 +463,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refreshCalendars()
     }
 
+    fun setTaskCalendar(id: Long, asTasks: Boolean) {
+        calendarSettings.taskCalendars = calendarSettings.taskCalendars.let { if (asTasks) it + id else it - id }
+        refreshCalendars()
+    }
+
+    /**
+     * Holt Termine der Aufgaben-Kalender als Aufgaben in den Plan, siehe [CalendarTasks.sync].
+     * Ohne Verbindung oder Berechtigung bleibt alles, wie es ist: Nicht lesen können heißt nicht entfallen.
+     */
+    private fun syncCalendarTasks(): Job = viewModelScope.launch {
+        if (!calendarSettings.connected) return@launch
+        val marked = calendarSettings.taskCalendars
+        if (marked.isEmpty() && state.value.tasks.none { it.calendar != null }) return@launch
+        val zone = ZoneId.systemDefault()
+        val window = CalendarTasks.window(LocalDate.now(), zone)
+        val events = withContext(Dispatchers.IO) { deviceCalendar.taskEvents(window, marked) } ?: return@launch
+        if (CalendarTasks.sync(state.value, events, marked, window, zone) === state.value) return@launch
+        store.update { s ->
+            val next = CalendarTasks.sync(s, events, marked, window, zone)
+            next.copy(focus = next.focus?.takeIf { f -> next.tasks.any { it.id == f.taskId } })
+        }
+    }
+
     /** Termine bleiben auf dem Gerät: Sie werden hier nur gelesen und nicht an die KI weitergegeben. */
     suspend fun eventsFor(day: LocalDate): List<CalendarEvent> {
         val ui = _calendarUi.value
         if (!ui.connected || !ui.permitted) return emptyList()
-        return withContext(Dispatchers.IO) { deviceCalendar.events(day, ZoneId.systemDefault(), ui.hidden) }
+        return withContext(Dispatchers.IO) { deviceCalendar.events(day, ZoneId.systemDefault(), ui.hidden + ui.taskCalendars) }
     }
 
     // ---- Checklisten zu Terminen ----

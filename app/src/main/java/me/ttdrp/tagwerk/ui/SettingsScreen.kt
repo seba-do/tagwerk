@@ -295,6 +295,27 @@ fun SettingsScreen(vm: AppViewModel, modifier: Modifier, onClose: () -> Unit) {
                 modifier = Modifier.padding(start = 12.dp, top = 8.dp),
             )
 
+            if (calendar.connected && calendar.permitted && calendar.calendars.isNotEmpty()) {
+                Label(str(R.string.settings_task_calendars))
+                GroupCard {
+                    calendar.calendars.forEachIndexed { index, item ->
+                        if (index > 0) GroupDivider()
+                        SwitchRow(
+                            item.name,
+                            item.id in calendar.taskCalendars,
+                            detail = item.account.takeIf { it != item.name },
+                            dot = Color(item.color or 0xFF000000.toInt()),
+                        ) { vm.setTaskCalendar(item.id, it) }
+                    }
+                }
+                Text(
+                    str(R.string.settings_task_calendars_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp, top = 8.dp),
+                )
+            }
+
             Label(str(R.string.settings_app))
             GroupCard {
                 SwitchRow(str(R.string.settings_sounds), feedback.sound) { vm.setFeedback(feedback.copy(sound = it)) }
